@@ -4,87 +4,121 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Supply Chain Dashboard: Purchasing</title>
-<meta name="claude:search" content="A supply chain dashboard, starting with a purchasing module for a buyer at an instrument manufacturing plant, with fictional sample data. Tabs show a supplier scorecard with on-time delivery and quality charts, an open purchase order expediting list, a total-cost-of-ownership quote comparison with adjustable weights, and a Kanban bin review. Navy and teal business dashboard, similar to a procurement or supplier performance report.">
+<meta name="claude:search" content="A supply chain dashboard, starting with a purchasing module for a buyer at an instrument manufacturing plant, with fictional sample data. Tabs show a supplier scorecard with on-time delivery and quality charts, an open purchase order expediting list, a total-cost-of-ownership quote comparison with adjustable weights, and a Kanban bin review. Clean white industrial dashboard with a bright blue accent, similar to an enterprise procurement or supplier performance report.">
 <style>:root{color-scheme:light}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ---------- design tokens: one style for every page ---------- */
   :root{
-    --navy:#14325C; --blue:#2C6FB7; --teal:#1F8A84; --ink:#1E2633; --gray:#5A6678;
-    --line:#DCE3EC; --bg:#F4F7FB; --card:#FFFFFF;
-    --green:#2E8B57; --amber:#D98E04; --red:#C2412D;
-    --green-bg:#E6F4EC; --amber-bg:#FDF3DD; --red-bg:#FBE9E5;
+    --primary:#009EE0; --primary-dark:#0077A9; --primary-light:#E5F5FC;
+    --ink:#1F2428; --text:#3C4650; --muted:#6B7680; --line:#D9DEE3; --line-soft:#ECEFF2;
+    --bg:#F2F4F6; --card:#FFFFFF; --head:#F7F8FA;
+    --green:#2F8F46; --amber:#B97800; --red:#D2342A;
+    --green-bg:#E8F5EB; --amber-bg:#FFF4DC; --red-bg:#FCEBEA;
+    --radius:4px;
+    --font:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --fs-xs:12px; --fs-sm:13px; --fs-md:14px; --fs-lg:16px; --fs-xl:20px; --fs-kpi:28px;
   }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
-  header{background:var(--navy);color:#fff;padding:18px 28px 0}
-  .head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-  h1{margin:0;font-size:22px;letter-spacing:.2px}
-  .sub{color:#CFE0F5;font-size:13px;margin-top:4px}
-  .asof{color:#CFE0F5;font-size:12px;text-align:right}
-  nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
-  nav button{background:transparent;border:0;color:#CFE0F5;font-size:14px;font-weight:600;padding:10px 16px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
-  nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
-  nav button.active{background:var(--bg);color:var(--navy)}
-  main{padding:22px 28px 40px;max-width:1320px;margin:0 auto}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:var(--font);color:var(--text);background:var(--bg);font-size:var(--fs-md);line-height:1.45;overflow-x:clip}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* ---------- app bar ---------- */
+  header{background:var(--card);border-top:4px solid var(--primary);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 28px 8px;max-width:1360px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:30px;height:30px;border-radius:var(--radius);background:var(--primary);display:grid;place-items:center}
+  .mark svg{display:block}
+  h1{margin:0;font-size:var(--fs-xl);font-weight:700;color:var(--ink);line-height:1.1}
+  .module{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:var(--radius);background:var(--primary-light);color:var(--primary-dark);font-size:var(--fs-xs);font-weight:700;vertical-align:middle}
+  .sub{color:var(--muted);font-size:var(--fs-xs);margin-top:2px}
+  .meta{display:flex;gap:18px;color:var(--muted);font-size:var(--fs-xs);flex-wrap:wrap}
+  .meta b{color:var(--ink);font-weight:600}
+  nav{display:flex;gap:2px;overflow-x:auto;padding:0 28px;max-width:1360px;margin:0 auto}
+  nav button{font:inherit;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);font-size:var(--fs-md);font-weight:600;padding:10px 14px 9px;cursor:pointer;white-space:nowrap}
+  nav button:hover{color:var(--ink)}
+  nav button.active{color:var(--primary-dark);border-bottom-color:var(--primary)}
+  nav button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,th.sort:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+  /* ---------- page layout ---------- */
+  main{padding:22px 28px 40px;max-width:1360px;margin:0 auto}
   .page{display:none}
   .page.active{display:block}
-  .intro{color:var(--gray);margin:0 0 16px;max-width:900px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-  .kpi .label{font-size:12px;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-  .kpi .value{font-size:26px;font-weight:700;color:var(--navy);margin-top:4px}
-  .kpi .note{font-size:12px;color:var(--gray);margin-top:2px}
-  .kpi.good .value{color:var(--green)} .kpi.warn .value{color:var(--amber)} .kpi.bad .value{color:var(--red)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
-  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px}
-  .card h2{font-size:15px;margin:0 0 10px;color:var(--navy)}
-  .card .hint{font-size:12px;color:var(--gray);margin:-4px 0 10px}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .page-head h2{margin:0;font-size:var(--fs-xl);color:var(--ink);font-weight:700}
+  .page-head p{margin:4px 0 0;color:var(--muted);max-width:820px;font-size:var(--fs-md)}
+  .sources{display:flex;gap:6px;flex-wrap:wrap}
+  .src{font-size:var(--fs-xs);color:var(--text);font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:3px 8px;white-space:nowrap}
+  .src::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-right:6px;vertical-align:1px}
+
+  /* ---------- KPI tiles ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:var(--radius);padding:12px 14px}
+  .kpi .label{font-size:var(--fs-xs);color:var(--muted);font-weight:600}
+  .kpi .value{font-size:var(--fs-kpi);font-weight:700;color:var(--ink);margin-top:2px;line-height:1.15;font-variant-numeric:tabular-nums}
+  .kpi .note{font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
+  .kpi.good{border-left-color:var(--green)} .kpi.good .value{color:var(--green)}
+  .kpi.warn{border-left-color:var(--amber)} .kpi.warn .value{color:var(--amber)}
+  .kpi.bad{border-left-color:var(--red)} .kpi.bad .value{color:var(--red)}
+
+  /* ---------- cards, tables, controls ---------- */
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+  @media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+  .grid2 .card{margin-bottom:0}
+  .card h2{font-size:var(--fs-lg);margin:0 0 4px;color:var(--ink);font-weight:700}
+  .card .hint{font-size:var(--fs-xs);color:var(--muted);margin:0 0 12px}
   .chart-box{position:relative;height:260px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:left;background:#EEF3F9;color:var(--navy);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:default}
-  th.sort{cursor:pointer} th.sort:hover{background:#E2EAF4}
-  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+  th{text-align:left;background:var(--head);color:var(--ink);font-weight:700;padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+  th.sort{cursor:pointer} th.sort:hover{color:var(--primary-dark)}
+  td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle;color:var(--text)}
+  td b{color:var(--ink);font-weight:600}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  tr:hover td{background:#FAFCFE}
+  tr:hover td{background:#FAFBFC}
   .table-wrap{overflow-x:auto}
-  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .sub-txt{color:var(--muted);font-size:var(--fs-xs)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:var(--radius);font-size:var(--fs-xs);font-weight:700;white-space:nowrap}
   .pill.green{background:var(--green-bg);color:var(--green)}
-  .pill.amber{background:var(--amber-bg);color:#9A6500}
+  .pill.amber{background:var(--amber-bg);color:var(--amber)}
   .pill.red{background:var(--red-bg);color:var(--red)}
-  .pill.gray{background:#EEF1F5;color:var(--gray)}
-  .pill.blue{background:#E6EFFA;color:var(--blue)}
-  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-  .controls label{font-size:12px;color:var(--gray);font-weight:600}
-  select,input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
-  input[type=number]{width:90px}
-  input[type=range]{width:120px;vertical-align:middle}
-  details.howto{background:#F8FAFD;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px}
-  details.howto summary{cursor:pointer;font-weight:700;color:var(--navy)}
+  .pill.gray{background:var(--line-soft);color:var(--muted)}
+  .pill.blue{background:var(--primary-light);color:var(--primary-dark)}
+  .controls{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .controls label{font-size:var(--fs-xs);color:var(--muted);font-weight:600}
+  select,input[type=number]{font:inherit;font-size:var(--fs-md);padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--ink);min-height:36px}
+  input[type=number]{width:100px}
+  input[type=range]{width:120px;vertical-align:middle;accent-color:var(--primary)}
+  details.howto{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 16px;margin-bottom:16px}
+  details.howto summary{cursor:pointer;font-weight:700;color:var(--primary-dark)}
   details.howto ul{margin:8px 0 2px;padding-left:20px}
   details.howto li{margin:4px 0}
-  code{background:#EEF3F9;padding:1px 5px;border-radius:4px;font-size:12px}
-  .winner td{background:var(--green-bg)!important}
-  .weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:6px 0 4px}
-  .weights div{font-size:13px}
-  .weights span.w{font-weight:700;color:var(--navy);display:inline-block;width:38px;text-align:right}
-  .rec{background:var(--green-bg);border-left:4px solid var(--green);padding:10px 14px;border-radius:6px;margin-top:12px}
-  .src{font-size:11px;color:var(--gray);font-weight:600;background:#EEF1F5;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
-  footer{color:var(--gray);font-size:12px;text-align:center;padding:10px 28px 30px}
-  .bar{height:8px;background:#EEF1F5;border-radius:4px;overflow:hidden;min-width:80px}
+  .winner td{background:var(--primary-light)!important}
+  .weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 18px;margin:6px 0 4px}
+  .weights div{font-size:var(--fs-sm);color:var(--text)}
+  .weights span.w{font-weight:700;color:var(--ink);display:inline-block;width:40px;text-align:right}
+  .rec{background:var(--primary-light);border-left:4px solid var(--primary);padding:10px 14px;border-radius:var(--radius);margin-top:12px;color:var(--ink)}
+  footer{color:var(--muted);font-size:var(--fs-xs);text-align:center;padding:10px 28px 30px;border-top:1px solid var(--line);max-width:1360px;margin:0 auto}
+  .bar{height:8px;background:var(--line-soft);border-radius:2px;overflow:hidden;min-width:80px}
   .bar i{display:block;height:100%}
 </style>
 </head>
 <body>
 <header>
-  <div class="head-row">
-    <div>
-      <h1>Supply Chain Dashboard <span style="font-weight:400;color:#CFE0F5">&middot; Purchasing</span></h1>
-      <div class="sub">Use case: Senior Buyer at a liquid analysis instrument plant (Endress+Hauser Anaheim) &middot; Fictional sample data</div>
+  <div class="bar-top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="10" width="3" height="6" fill="#fff"/><rect x="7.5" y="6" width="3" height="10" fill="#fff"/><rect x="13" y="2" width="3" height="14" fill="#fff"/></svg></div>
+      <div>
+        <h1>Supply Chain Dashboard<span class="module">Purchasing</span></h1>
+        <div class="sub">Liquid analysis instrument plant &middot; Fictional sample data</div>
+      </div>
     </div>
-    <div class="asof">Data as of <b id="asof"></b><br>Built by David Fulton</div>
+    <div class="meta"><span>Plant <b>Anaheim, CA</b></span><span>Data as of <b id="asof"></b></span><span>Built by <b>David Fulton</b></span></div>
   </div>
-  <nav>
+  <nav aria-label="Pages">
     <button class="active" data-page="scorecard">Supplier Scorecard</button>
     <button data-page="openpos">Open POs &amp; Expediting</button>
     <button data-page="quotes">Quote Comparison (TCO)</button>
@@ -95,7 +129,7 @@
 <main>
 <!-- ================= SCORECARD ================= -->
 <section class="page active" id="scorecard">
-  <p class="intro">Monthly supplier performance review, as prepared with the Supplier Quality Engineer. Data would come from SAP: purchase orders (ME21N/ME2L), goods receipts (MIGO) and quality rejections.</p>
+  <div class="page-head"><div><h2>Supplier Scorecard</h2><p>Monthly supplier performance review, prepared with the Supplier Quality Engineer.</p></div><div class="sources"><span class="src">SAP ME2L &middot; POs</span><span class="src">SAP MIGO &middot; goods receipts</span><span class="src">SAP QM &middot; rejections</span></div></div>
   <div class="controls">
     <label for="period">Period</label>
     <select id="period">
@@ -128,7 +162,7 @@
 
 <!-- ================= OPEN POS ================= -->
 <section class="page" id="openpos">
-  <p class="intro">Daily expediting view of all open purchase orders. Data would come from SAP open PO reports (ME2L / ME2M), with order confirmations from the Jaggaer supplier portal. Suppliers must confirm within 5 business days.</p>
+  <div class="page-head"><div><h2>Open POs &amp; Expediting</h2><p>Daily expediting view of all open purchase orders. Suppliers must confirm each PO within 5 business days.</p></div><div class="sources"><span class="src">SAP ME2L / ME2M &middot; open POs</span><span class="src">Jaggaer &middot; confirmations</span></div></div>
   <div class="kpis" id="poKpis"></div>
   <div class="card">
     <h2>Open purchase orders</h2>
@@ -161,7 +195,7 @@
 
 <!-- ================= QUOTES ================= -->
 <section class="page" id="quotes">
-  <p class="intro"><b>RFQ-2026-118:</b> machined 316L stainless steel probe holder body, drawing rev. C. Four suppliers quoted through Jaggaer. The comparison uses total cost of ownership (TCO), not only the unit price, and lets you change the volume, tariff rate and scoring weights.</p>
+  <div class="page-head"><div><h2>Quote Comparison (TCO)</h2><p><b>RFQ-2026-118:</b> machined 316L stainless steel probe holder body, drawing rev. C. Four quotes compared on total cost of ownership, not only unit price. Change the volume, tariffs and weights below.</p></div><div class="sources"><span class="src">Jaggaer &middot; RFQ results</span><span class="src">SAP &middot; supplier history</span></div></div>
   <div class="card">
     <h2>Assumptions</h2>
     <div class="controls">
@@ -196,7 +230,7 @@
 
 <!-- ================= KANBAN ================= -->
 <section class="page" id="kanban">
-  <p class="intro">Kanban review for the production planners: which bins are empty, which replenishment orders are late, and whether each part has the right number of bins for its current usage. Data would come from SAP Kanban control cycles (Kanban board, PK13N).</p>
+  <div class="page-head"><div><h2>Kanban Review</h2><p>For the production planners: empty bins, late replenishments, and whether each part has the right number of bins for current usage.</p></div><div class="sources"><span class="src">SAP PK13N &middot; Kanban board</span></div></div>
   <div class="kpis" id="kbKpis"></div>
   <div class="card">
     <h2>Kanban control cycles</h2>
@@ -214,10 +248,15 @@
 </section>
 </main>
 
-<footer>Independent portfolio project by David Fulton, built with Claude. All suppliers, parts, prices and orders are fictional sample data. Not affiliated with or endorsed by Endress+Hauser.</footer>
+<footer>Independent portfolio project by David Fulton, built with Claude. All suppliers, parts, prices and orders are fictional sample data.</footer>
 
 <script>
 // ---------------- utilities ----------------
+const C = {primary:'#009EE0', dark:'#2B3338', gray:'#8A96A0', green:'#2F8F46', amber:'#E0A100', red:'#D2342A'};
+Chart.defaults.font.family = '"Source Sans 3", -apple-system, "Segoe UI", Roboto, sans-serif';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#6B7680';
+Chart.defaults.borderColor = '#ECEFF2';
 const TODAY = Date.UTC(2026, 11, 11); // Dec 11, 2026
 const DAY = 86400000;
 const fmtDate = t => new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
@@ -350,13 +389,13 @@ function renderScorecard(){
 
   // OTD chart
   const bySup = [...rows].sort((a, b) => b.otd - a.otd);
-  const colors = bySup.map(r => r.otd >= .95 ? '#2E8B57' : r.otd >= .85 ? '#D98E04' : '#C2412D');
+  const colors = bySup.map(r => r.otd >= .95 ? C.green : r.otd >= .85 ? C.amber : C.red);
   if (otdChart) otdChart.destroy();
   otdChart = new Chart(document.getElementById('otdChart'), {
     type:'bar',
     data:{labels:bySup.map(r => r.s.name), datasets:[
       {label:'OTD', data:bySup.map(r => +(r.otd * 100).toFixed(1)), backgroundColor:colors, borderRadius:4},
-      {type:'line', label:'Target 95%', data:bySup.map(() => 95), borderColor:'#14325C', borderDash:[5,4], pointRadius:0, borderWidth:1.5}]},
+      {type:'line', label:'Target 95%', data:bySup.map(() => 95), borderColor:C.dark, borderDash:[5,4], pointRadius:0, borderWidth:1.5}]},
     options:{indexAxis:'y', maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => c.dataset.label + ': ' + c.raw + '%'}}},
       scales:{x:{min:50, max:100, ticks:{callback:v => v + '%'}}, y:{ticks:{font:{size:11}}}}}
   });
@@ -373,8 +412,8 @@ function renderScorecard(){
   trendChart = new Chart(document.getElementById('trendChart'), {
     type:'line',
     data:{labels:mLabels, datasets:[
-      {label:'OTD', data:mVals, borderColor:'#2C6FB7', backgroundColor:'#2C6FB7', tension:.25, pointRadius:4},
-      {label:'Target 95%', data:mLabels.map(() => 95), borderColor:'#14325C', borderDash:[5,4], pointRadius:0, borderWidth:1.5}]},
+      {label:'OTD', data:mVals, borderColor:C.primary, backgroundColor:C.primary, tension:.25, pointRadius:4},
+      {label:'Target 95%', data:mLabels.map(() => 95), borderColor:C.dark, borderDash:[5,4], pointRadius:0, borderWidth:1.5}]},
     options:{maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => c.dataset.label + ': ' + c.raw + '%'}}},
       scales:{y:{min:60, max:100, ticks:{callback:v => v + '%'}}}}
   });
@@ -413,10 +452,10 @@ function renderOpenPOs(){
   const stPill = o => o.st === 'Overdue' ? `<span class="pill red">${-o.days} days overdue</span>` : o.st === 'Due soon' ? `<span class="pill amber">Due in ${o.days} days</span>` : `<span class="pill green">On track</span>`;
   document.getElementById('poTable').innerHTML =
     `<tr><th>PO number</th><th>Part</th><th>Supplier</th><th class="num">Qty</th><th class="num">Value</th><th>PO date</th><th>Promised</th><th>Status</th><th>Confirmed</th><th>Next action</th></tr>` +
-    (list.length ? list.map(o => `<tr><td>${o.po}</td><td><b>${o.pn}</b><br><span style="color:var(--gray);font-size:12px">${P[o.pn].desc}</span></td>
+    (list.length ? list.map(o => `<tr><td>${o.po}</td><td><b>${o.pn}</b><br><span class="sub-txt">${P[o.pn].desc}</span></td>
       <td>${S[o.sup].name}</td><td class="num">${num(o.qty)}</td><td class="num">${money(o.value)}</td><td style="white-space:nowrap">${fmtDate(o.orderDate)}</td><td style="white-space:nowrap">${fmtDate(o.promised)}</td>
       <td>${stPill(o)}</td><td>${o.confirmed ? '<span class="pill blue">Yes</span>' : o.confMissing ? '<span class="pill red">Missing</span>' : '<span class="pill gray">Pending</span>'}</td>
-      <td>${o.action}</td></tr>`).join('') : `<tr><td colspan="10" style="color:var(--gray)">No open POs match these filters.</td></tr>`);
+      <td>${o.action}</td></tr>`).join('') : `<tr><td colspan="10" class="sub-txt">No open POs match these filters.</td></tr>`);
 }
 ['poSupplier', 'poStatus', 'poConf'].forEach(id => document.getElementById(id).onchange = renderOpenPOs);
 
@@ -458,11 +497,11 @@ function renderQuotes(){
   const moqWarn = r => r.moq > qty / 4 ? ` <span class="pill amber" title="MOQ is more than a quarter of annual volume">high</span>` : '';
   document.getElementById('quoteTable').innerHTML =
     `<tr><th>Supplier</th><th class="num">Unit price</th><th class="num">Parts cost</th><th class="num">Tariff</th><th class="num">Freight / yr</th><th class="num">Tooling</th><th class="num">TCO year 1</th><th class="num">TCO per pc</th><th class="num">MOQ</th><th class="num">Lead time</th><th class="num">PPM</th><th class="num">OTD</th><th class="num">Score</th></tr>` +
-    rows.sort((a, b) => b.score - a.score).map(r => `<tr class="${r === best ? 'winner' : ''}"><td><b>${r.sup}</b><br><span style="color:var(--gray);font-size:12px">${r.loc}${r.isNew ? ' &middot; new supplier' : ''}</span></td>
+    rows.sort((a, b) => b.score - a.score).map(r => `<tr class="${r === best ? 'winner' : ''}"><td><b>${r.sup}</b><br><span class="sub-txt">${r.loc}${r.isNew ? ' &middot; new supplier' : ''}</span></td>
       <td class="num">${money2(r.unit)}</td><td class="num">${money(r.partsCost)}</td><td class="num">${r.tariff ? money(r.tariff) : '–'}</td><td class="num">${money(r.freight)}</td>
       <td class="num">${money(r.tooling)}</td><td class="num"><b>${money(r.tco)}</b></td><td class="num">${money2(r.perPc)}</td><td class="num">${num(r.moq)}${moqWarn(r)}</td>
       <td class="num">${r.leadWk} wk</td><td class="num">${num(r.ppm)}${r.isNew ? '*' : ''}</td><td class="num">${pct(r.otd)}${r.isNew ? '*' : ''}</td><td class="num"><b>${r.score.toFixed(0)}</b></td></tr>`).join('') +
-    `<tr><td colspan="13" style="color:var(--gray);font-size:12px">* New supplier: estimated from qualification audit and samples until there is a track record.</td></tr>`;
+    `<tr><td colspan="13" class="sub-txt">* New supplier: estimated from qualification audit and samples until there is a track record.</td></tr>`;
   const lowestTco = rows.reduce((a, b) => b.tco < a.tco ? b : a);
   let txt = `<b>Recommendation: ${best.sup}</b> scores highest (${best.score.toFixed(0)} of 100) with a year-one TCO of ${money(best.tco)}.`;
   if (lowestTco !== best) {
@@ -482,10 +521,10 @@ function renderQuotes(){
   tcoChart = new Chart(document.getElementById('tcoChart'), {
     type:'bar',
     data:{labels:cr.map(r => r.sup), datasets:[
-      {label:'Parts', data:cr.map(r => Math.round(r.partsCost)), backgroundColor:'#14325C'},
-      {label:'Tariff', data:cr.map(r => Math.round(r.tariff)), backgroundColor:'#C2412D'},
-      {label:'Freight', data:cr.map(r => r.freight), backgroundColor:'#2C6FB7'},
-      {label:'Tooling', data:cr.map(r => r.tooling), backgroundColor:'#1F8A84'}]},
+      {label:'Parts', data:cr.map(r => Math.round(r.partsCost)), backgroundColor:C.primary},
+      {label:'Tariff', data:cr.map(r => Math.round(r.tariff)), backgroundColor:C.red},
+      {label:'Freight', data:cr.map(r => r.freight), backgroundColor:C.dark},
+      {label:'Tooling', data:cr.map(r => r.tooling), backgroundColor:C.gray}]},
     options:{maintainAspectRatio:false, plugins:{tooltip:{callbacks:{label:c => c.dataset.label + ': ' + money(c.raw)}}},
       scales:{x:{stacked:true}, y:{stacked:true, ticks:{callback:v => '$' + (v / 1000) + 'k'}}}}
   });
@@ -523,18 +562,18 @@ function renderKanban(){
   const binBar = r => {
     const w = 100 / r.bins;
     return `<div class="bar" style="display:flex;gap:2px;background:none">${
-      Array.from({length:r.bins}, (_, i) => `<i style="width:${w}%;border-radius:2px;background:${i < r.full ? '#2E8B57' : i < r.full + r.repl ? '#2C6FB7' : '#C2412D'}"></i>`).join('')}</div>`;
+      Array.from({length:r.bins}, (_, i) => `<i style="width:${w}%;border-radius:2px;background:${i < r.full ? C.green : i < r.full + r.repl ? C.primary : C.red}"></i>`).join('')}</div>`;
   };
   const order = {red:0, amber:1, green:2};
   document.getElementById('kbTable').innerHTML =
     `<tr><th>Part</th><th>Supplier</th><th class="num">Bin size</th><th>Bins</th><th class="num">Full / repl. / empty</th><th class="num">Usage per day</th><th class="num">Repl. lead time</th><th class="num">Coverage</th><th class="num">Recommended bins</th><th>Bin check</th><th>Late repl.</th></tr>` +
-    rows.sort((a, b) => order[a.cov] - order[b.cov] || b.overdueRepl - a.overdueRepl).map(r => `<tr><td><b>${r.pn}</b><br><span style="color:var(--gray);font-size:12px">${r.p.desc}</span></td>
+    rows.sort((a, b) => order[a.cov] - order[b.cov] || b.overdueRepl - a.overdueRepl).map(r => `<tr><td><b>${r.pn}</b><br><span class="sub-txt">${r.p.desc}</span></td>
       <td>${S[r.p.sup].name}</td><td class="num">${num(r.binSize)}</td><td style="min-width:110px">${binBar(r)}</td>
       <td class="num">${r.full} / ${r.repl} / ${r.empty}</td><td class="num">${num(r.usage)}</td><td class="num">${r.lead} days</td>
-      <td class="num"><span class="pill ${r.cov}">${r.coverage.toFixed(1)} days</span></td><td class="num">${r.rec} <span style="color:var(--gray)">(now ${r.bins})</span></td>
+      <td class="num"><span class="pill ${r.cov}">${r.coverage.toFixed(1)} days</span></td><td class="num">${r.rec} <span class="sub-txt">(now ${r.bins})</span></td>
       <td>${r.sizing === 'few' ? '<span class="pill red">Too few bins</span>' : r.sizing === 'many' ? '<span class="pill amber">Too many bins</span>' : '<span class="pill green">OK</span>'}</td>
       <td>${r.overdueRepl ? '<span class="pill red">Expedite</span>' : '<span class="pill gray">–</span>'}</td></tr>`).join('') +
-    `<tr><td colspan="11" style="color:var(--gray);font-size:12px">Bins: <span style="color:#2E8B57">&#9632;</span> full &nbsp; <span style="color:#2C6FB7">&#9632;</span> in replenishment &nbsp; <span style="color:#C2412D">&#9632;</span> empty (card sent)</td></tr>`;
+    `<tr><td colspan="11" class="sub-txt">Bins: <span style="color:#2F8F46">&#9632;</span> full &nbsp; <span style="color:#009EE0">&#9632;</span> in replenishment &nbsp; <span style="color:#D2342A">&#9632;</span> empty (card sent)</td></tr>`;
 }
 
 // ---------------- navigation ----------------

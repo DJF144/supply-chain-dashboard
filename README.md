@@ -1,6 +1,6 @@
 # Supply Chain Dashboard
 
-Starts with the **Purchasing** module (a Demand Planning module will follow): a buyer's dashboard for a liquid analysis instrument plant, built as a portfolio project for a Senior Buyer role (use case: Endress+Hauser Anaheim).
+Starts with the **Purchasing** module (a Demand Planning module will follow): a buyer's dashboard for a liquid analysis instrument plant built as a portfolio project for a Senior Buyer role.
 
 **Live app:** https://djf144.github.io/supply-chain-dashboard/
 
@@ -23,4 +23,4 @@ Starts with the **Purchasing** module (a Demand Planning module will follow): a 
 
 ## Notes
 
-Single-file web app (HTML, CSS, JavaScript, Chart.js). All suppliers, parts, prices and orders are fictional sample data. Independent project by David Fulton, built with Claude. Not affiliated with or endorsed by Endress+Hauser.
+Single-file web app (HTML, CSS, JavaScript, Chart.js). All suppliers, parts, prices and orders are fictional sample data. Independent project by David Fulton, built with Claude.
