@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supply Chain Dashboard: Purchasing</title>
+<meta name="claude:search" content="A supply chain dashboard, starting with a purchasing module for a buyer at an instrument manufacturing plant, with fictional sample data. Tabs show a supplier scorecard with on-time delivery and quality charts, an open purchase order expediting list, a total-cost-of-ownership quote comparison with adjustable weights, and a Kanban bin review. Navy and teal business dashboard, similar to a procurement or supplier performance report.">
+<style>:root{color-scheme:light}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#14325C; --blue:#2C6FB7; --teal:#1F8A84; --ink:#1E2633; --gray:#5A6678;
+    --line:#DCE3EC; --bg:#F4F7FB; --card:#FFFFFF;
+    --green:#2E8B57; --amber:#D98E04; --red:#C2412D;
+    --green-bg:#E6F4EC; --amber-bg:#FDF3DD; --red-bg:#FBE9E5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+  header{background:var(--navy);color:#fff;padding:18px 28px 0}
+  .head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  h1{margin:0;font-size:22px;letter-spacing:.2px}
+  .sub{color:#CFE0F5;font-size:13px;margin-top:4px}
+  .asof{color:#CFE0F5;font-size:12px;text-align:right}
+  nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+  nav button{background:transparent;border:0;color:#CFE0F5;font-size:14px;font-weight:600;padding:10px 16px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+  nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+  nav button.active{background:var(--bg);color:var(--navy)}
+  main{padding:22px 28px 40px;max-width:1320px;margin:0 auto}
+  .page{display:none}
+  .page.active{display:block}
+  .intro{color:var(--gray);margin:0 0 16px;max-width:900px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .kpi .label{font-size:12px;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .kpi .value{font-size:26px;font-weight:700;color:var(--navy);margin-top:4px}
+  .kpi .note{font-size:12px;color:var(--gray);margin-top:2px}
+  .kpi.good .value{color:var(--green)} .kpi.warn .value{color:var(--amber)} .kpi.bad .value{color:var(--red)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--navy)}
+  .card .hint{font-size:12px;color:var(--gray);margin:-4px 0 10px}
+  .chart-box{position:relative;height:260px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;background:#EEF3F9;color:var(--navy);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:default}
+  th.sort{cursor:pointer} th.sort:hover{background:#E2EAF4}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr:hover td{background:#FAFCFE}
+  .table-wrap{overflow-x:auto}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .pill.green{background:var(--green-bg);color:var(--green)}
+  .pill.amber{background:var(--amber-bg);color:#9A6500}
+  .pill.red{background:var(--red-bg);color:var(--red)}
+  .pill.gray{background:#EEF1F5;color:var(--gray)}
+  .pill.blue{background:#E6EFFA;color:var(--blue)}
+  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .controls label{font-size:12px;color:var(--gray);font-weight:600}
+  select,input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  input[type=number]{width:90px}
+  input[type=range]{width:120px;vertical-align:middle}
+  details.howto{background:#F8FAFD;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px}
+  details.howto summary{cursor:pointer;font-weight:700;color:var(--navy)}
+  details.howto ul{margin:8px 0 2px;padding-left:20px}
+  details.howto li{margin:4px 0}
+  code{background:#EEF3F9;padding:1px 5px;border-radius:4px;font-size:12px}
+  .winner td{background:var(--green-bg)!important}
+  .weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:6px 0 4px}
+  .weights div{font-size:13px}
+  .weights span.w{font-weight:700;color:var(--navy);display:inline-block;width:38px;text-align:right}
+  .rec{background:var(--green-bg);border-left:4px solid var(--green);padding:10px 14px;border-radius:6px;margin-top:12px}
+  .src{font-size:11px;color:var(--gray);font-weight:600;background:#EEF1F5;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+  footer{color:var(--gray);font-size:12px;text-align:center;padding:10px 28px 30px}
+  .bar{height:8px;background:#EEF1F5;border-radius:4px;overflow:hidden;min-width:80px}
+  .bar i{display:block;height:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div>
+      <h1>Supply Chain Dashboard <span style="font-weight:400;color:#CFE0F5">&middot; Purchasing</span></h1>
+      <div class="sub">Use case: Senior Buyer at a liquid analysis instrument plant (Endress+Hauser Anaheim) &middot; Fictional sample data</div>
+    </div>
+    <div class="asof">Data as of <b id="asof"></b><br>Built by David Fulton</div>
+  </div>
+  <nav>
+    <button class="active" data-page="scorecard">Supplier Scorecard</button>
+    <button data-page="openpos">Open POs &amp; Expediting</button>
+    <button data-page="quotes">Quote Comparison (TCO)</button>
+    <button data-page="kanban">Kanban Review</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================= SCORECARD ================= -->
+<section class="page active" id="scorecard">
+  <p class="intro">Monthly supplier performance review, as prepared with the Supplier Quality Engineer. Data would come from SAP: purchase orders (ME21N/ME2L), goods receipts (MIGO) and quality rejections.</p>
+  <div class="controls">
+    <label for="period">Period</label>
+    <select id="period">
+      <option value="3">Last 3 months</option>
+      <option value="6" selected>Last 6 months</option>
+    </select>
+    <label for="catFilter">Category</label>
+    <select id="catFilter"></select>
+  </div>
+  <div class="kpis" id="scKpis"></div>
+  <div class="grid2">
+    <div class="card"><h2>On-time delivery by supplier</h2><p class="hint">Target: 95%</p><div class="chart-box"><canvas id="otdChart"></canvas></div></div>
+    <div class="card"><h2>On-time delivery trend</h2><p class="hint">All suppliers, by month of goods receipt</p><div class="chart-box"><canvas id="trendChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <h2>Supplier scorecard</h2>
+    <p class="hint">Click a column header to sort. Rating: A = OTD &ge; 95% and PPM &le; 500 &middot; C = OTD &lt; 85% or PPM &gt; 2,000 &middot; B = everything else.</p>
+    <div class="table-wrap"><table id="scTable"></table></div>
+  </div>
+  <details class="howto"><summary>How the numbers are calculated</summary>
+    <ul>
+      <li><b>On-time delivery (OTD)</b> = PO lines received on or before the promised date &divide; all PO lines received in the period.</li>
+      <li><b>Quality (PPM)</b> = rejected parts &divide; parts received &times; 1,000,000.</li>
+      <li><b>Average lead time</b> = goods receipt date &minus; PO date, in calendar days.</li>
+      <li><b>Spend</b> = received quantity &times; actual unit price.</li>
+      <li><b>PPV</b> (purchase price variance) = (actual price &minus; standard price) &times; received quantity. Positive = paid more than standard (unfavorable).</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ================= OPEN POS ================= -->
+<section class="page" id="openpos">
+  <p class="intro">Daily expediting view of all open purchase orders. Data would come from SAP open PO reports (ME2L / ME2M), with order confirmations from the Jaggaer supplier portal. Suppliers must confirm within 5 business days.</p>
+  <div class="kpis" id="poKpis"></div>
+  <div class="card">
+    <h2>Open purchase orders</h2>
+    <div class="controls">
+      <label for="poSupplier">Supplier</label><select id="poSupplier"></select>
+      <label for="poStatus">Status</label>
+      <select id="poStatus">
+        <option value="all">All</option>
+        <option value="Overdue">Overdue</option>
+        <option value="Due soon">Due within 7 days</option>
+        <option value="On track">On track</option>
+      </select>
+      <label for="poConf">Confirmation</label>
+      <select id="poConf">
+        <option value="all">All</option>
+        <option value="missing">Not confirmed (over 5 business days)</option>
+      </select>
+    </div>
+    <div class="table-wrap"><table id="poTable"></table></div>
+  </div>
+  <details class="howto"><summary>How the status is set</summary>
+    <ul>
+      <li><b>Overdue</b>: promised date is before today and the parts haven't been received.</li>
+      <li><b>Due soon</b>: promised date is within the next 7 days.</li>
+      <li><b>Not confirmed</b>: the supplier hasn't confirmed the PO in Jaggaer and it was sent more than 5 business days ago.</li>
+      <li><b>Next action</b> is a suggestion: expedite overdue orders first, starting with the highest value and parts with low stock.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ================= QUOTES ================= -->
+<section class="page" id="quotes">
+  <p class="intro"><b>RFQ-2026-118:</b> machined 316L stainless steel probe holder body, drawing rev. C. Four suppliers quoted through Jaggaer. The comparison uses total cost of ownership (TCO), not only the unit price, and lets you change the volume, tariff rate and scoring weights.</p>
+  <div class="card">
+    <h2>Assumptions</h2>
+    <div class="controls">
+      <label for="annualQty">Annual volume (pcs)</label><input type="number" id="annualQty" value="4000" min="100" step="100">
+      <label for="tariffCN">Tariff on China (%)</label><input type="number" id="tariffCN" value="25" min="0" step="1">
+      <label for="tariffEU">Tariff on Germany (%)</label><input type="number" id="tariffEU" value="15" min="0" step="1">
+    </div>
+    <p class="hint">Tariff rates are placeholders: check the current HTS duty and any extra tariffs before a real decision.</p>
+    <div class="weights">
+      <div>Total cost <input type="range" id="wCost" min="0" max="100" value="50"><span class="w" id="wCostV"></span></div>
+      <div>Lead time <input type="range" id="wLead" min="0" max="100" value="20"><span class="w" id="wLeadV"></span></div>
+      <div>Quality (PPM) <input type="range" id="wQual" min="0" max="100" value="15"><span class="w" id="wQualV"></span></div>
+      <div>Delivery (OTD) <input type="range" id="wOtd" min="0" max="100" value="15"><span class="w" id="wOtdV"></span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Quote comparison</h2>
+    <div class="table-wrap"><table id="quoteTable"></table></div>
+    <div class="rec" id="quoteRec"></div>
+  </div>
+  <div class="card"><h2>Total cost of ownership, year one</h2><div class="chart-box"><canvas id="tcoChart"></canvas></div></div>
+  <details class="howto"><summary>How the comparison works</summary>
+    <ul>
+      <li><b>Parts cost</b> = unit price &times; annual volume.</li>
+      <li><b>Tariff</b> = parts cost &times; tariff rate (imports only).</li>
+      <li><b>TCO (year one)</b> = parts cost + tariff + freight + one-time tooling.</li>
+      <li><b>Score</b>: each criterion is scaled 0&ndash;100 (best supplier = 100), then weighted. Weights are normalized to 100%.</li>
+      <li>Quality and OTD come from each supplier's history in the scorecard; a new supplier gets a neutral value until it has a track record.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ================= KANBAN ================= -->
+<section class="page" id="kanban">
+  <p class="intro">Kanban review for the production planners: which bins are empty, which replenishment orders are late, and whether each part has the right number of bins for its current usage. Data would come from SAP Kanban control cycles (Kanban board, PK13N).</p>
+  <div class="kpis" id="kbKpis"></div>
+  <div class="card">
+    <h2>Kanban control cycles</h2>
+    <p class="hint">Bin status: full &middot; empty = card sent to the supplier &middot; in replenishment = supplier is delivering.</p>
+    <div class="table-wrap"><table id="kbTable"></table></div>
+  </div>
+  <details class="howto"><summary>How the bin check works</summary>
+    <ul>
+      <li><b>Coverage (days)</b> = parts in full bins &divide; average daily usage.</li>
+      <li><b>Recommended bins</b> = daily usage &times; replenishment lead time &times; (1 + 20% safety) &divide; bin size, rounded up, plus 1 bin in use.</li>
+      <li><b>Too few bins</b>: current bins are below the recommendation, so a stock-out is likely. <b>Too many bins</b>: two or more above, so cash is tied up in stock.</li>
+      <li><b>Coverage alert</b>: red if coverage is shorter than the replenishment lead time.</li>
+    </ul>
+  </details>
+</section>
+</main>
+
+<footer>Independent portfolio project by David Fulton, built with Claude. All suppliers, parts, prices and orders are fictional sample data. Not affiliated with or endorsed by Endress+Hauser.</footer>
+
+<script>
+// ---------------- utilities ----------------
+const TODAY = Date.UTC(2026, 11, 11); // Dec 11, 2026
+const DAY = 86400000;
+const fmtDate = t => new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
+const money = v => '$' + Math.round(v).toLocaleString('en-US');
+const money2 = v => '$' + v.toFixed(2);
+const pct = v => (v * 100).toFixed(1) + '%';
+const num = v => Math.round(v).toLocaleString('en-US');
+document.getElementById('asof').textContent = fmtDate(TODAY);
+
+// seeded random so the sample data is the same on every visit
+let seed = 8635;
+function rnd(){ seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+function rint(a, b){ return a + Math.floor(rnd() * (b - a + 1)); }
+function addBusinessDays(t, n){ let d = t, c = 0; while (c < n){ d += DAY; const w = new Date(d).getUTCDay(); if (w !== 0 && w !== 6) c++; } return d; }
+
+// ---------------- master data ----------------
+const suppliers = [
+  {id:'S1', name:'Pacific Precision Molding', loc:'Ontario, CA', region:'US', lateP:.05, lateMax:5,  defect:.0002},
+  {id:'S2', name:'SoCal CNC Works',           loc:'Santa Ana, CA', region:'US', lateP:.10, lateMax:6, defect:.0004},
+  {id:'S3', name:'Midwest Machining Co.',      loc:'Indianapolis, IN', region:'US', lateP:.07, lateMax:5, defect:.0003},
+  {id:'S4', name:'Shenzhen Polymer Parts',     loc:'Shenzhen, China', region:'CN', lateP:.24, lateMax:18, defect:.0018},
+  {id:'S5', name:'Precision Circuits Inc.',    loc:'San Jose, CA', region:'US', lateP:.17, lateMax:12, defect:.0009},
+  {id:'S6', name:'EuroTronic GmbH',            loc:'Stuttgart, Germany', region:'DE', lateP:.09, lateMax:8, defect:.0001},
+  {id:'S7', name:'Cable Connect USA',          loc:'Phoenix, AZ', region:'US', lateP:.13, lateMax:7, defect:.0006},
+  {id:'S8', name:'Alpine Seals AG',            loc:'Basel, Switzerland', region:'CH', lateP:.06, lateMax:6, defect:.0002},
+];
+const S = Object.fromEntries(suppliers.map(s => [s.id, s]));
+
+const parts = [
+  {pn:'71230145', desc:'Sensor housing, PPS, black',        cat:'Injection molding', sup:'S1', std:3.85,  qty:[1500,3000], lead:28},
+  {pn:'71230152', desc:'Cable gland cap, PVDF',             cat:'Injection molding', sup:'S4', std:0.62,  qty:[5000,10000], lead:56},
+  {pn:'71230168', desc:'Probe holder clip, POM',            cat:'Injection molding', sup:'S4', std:0.48,  qty:[4000,8000], lead:56},
+  {pn:'71230177', desc:'Analyzer cabinet door, PC',         cat:'Injection molding', sup:'S1', std:24.50, qty:[100,250], lead:35},
+  {pn:'71240210', desc:'Probe holder body, 316L, rev. C',   cat:'Machined parts',    sup:'S2', std:38.00, qty:[200,500], lead:35},
+  {pn:'71240226', desc:'Process fitting G1", 316L',         cat:'Machined parts',    sup:'S3', std:14.20, qty:[400,900], lead:30},
+  {pn:'71240233', desc:'Retractable assembly shaft, 316L',  cat:'Machined parts',    sup:'S2', std:52.75, qty:[100,250], lead:42},
+  {pn:'71240241', desc:'Flow cell block, PVC-U',            cat:'Machined parts',    sup:'S3', std:19.90, qty:[150,400], lead:28},
+  {pn:'71250310', desc:'Transmitter main board (PCBA)',     cat:'Electronics',       sup:'S5', std:86.00, qty:[150,400], lead:63},
+  {pn:'71250327', desc:'Memosens sensor electronics (PCBA)',cat:'Electronics',       sup:'S6', std:21.40, qty:[800,1600], lead:70},
+  {pn:'71250335', desc:'Display module, 2.4"',              cat:'Electronics',       sup:'S5', std:33.10, qty:[150,350], lead:56},
+  {pn:'71260412', desc:'Sensor cable, 5 m, M12',            cat:'Cables',            sup:'S7', std:11.80, qty:[600,1500], lead:21},
+  {pn:'71260428', desc:'Sensor cable, 15 m, M12',           cat:'Cables',            sup:'S7', std:24.60, qty:[200,500], lead:21},
+  {pn:'71270510', desc:'O-ring set, EPDM, FDA',             cat:'Seals',             sup:'S8', std:1.95,  qty:[2000,5000], lead:35},
+  {pn:'71270526', desc:'Gasket, FKM, hygienic',             cat:'Seals',             sup:'S8', std:2.40,  qty:[1500,4000], lead:35},
+];
+const P = Object.fromEntries(parts.map(p => [p.pn, p]));
+
+// ---------------- generate purchase orders ----------------
+const pos = [];
+let poNo = 4500231100;
+const startDate = Date.UTC(2026, 5, 1); // Jun 1, 2026
+parts.forEach(p => {
+  const s = S[p.sup];
+  let t = startDate + rint(0, 12) * DAY;
+  while (t <= TODAY - 2 * DAY){
+    const qty = Math.round(rint(p.qty[0], p.qty[1]) / 50) * 50 || 50;
+    const price = +(p.std * (1 + (rnd() - 0.45) * 0.08)).toFixed(2);
+    const promised = t + p.lead * DAY;
+    let received = null, rejected = 0;
+    const late = rnd() < s.lateP;
+    const delay = late ? rint(1, s.lateMax) : -rint(0, 3);
+    const actual = promised + delay * DAY;
+    if (actual <= TODAY) {
+      received = actual;
+      if (rnd() < s.defect * 120) rejected = Math.max(1, Math.round(qty * (0.002 + rnd() * 0.01)));
+    }
+    const sentDays = (TODAY - t) / DAY;
+    const confirmed = received !== null || rnd() > (s.region === 'CN' ? 0.35 : 0.12) || sentDays < 8;
+    pos.push({po: String(poNo++), pn: p.pn, sup: p.sup, qty, price, orderDate: t, promised, received, rejected, confirmed});
+    t += rint(8, 16) * DAY;
+  }
+});
+
+// ---------------- SCORECARD ----------------
+const catSel = document.getElementById('catFilter');
+['All categories', ...new Set(parts.map(p => p.cat))].forEach(c => catSel.add(new Option(c, c)));
+let otdChart, trendChart, scSort = {key:'spend', dir:-1};
+
+function rating(otd, ppm){ if (otd >= .95 && ppm <= 500) return 'A'; if (otd < .85 || ppm > 2000) return 'C'; return 'B'; }
+
+function renderScorecard(){
+  const months = +document.getElementById('period').value;
+  const from = Date.UTC(2026, 11 - months + 1, 1);
+  const cat = catSel.value;
+  const rec = pos.filter(o => o.received && o.received >= from && (cat === 'All categories' || P[o.pn].cat === cat));
+  const rows = suppliers.map(s => {
+    const r = rec.filter(o => o.sup === s.id);
+    if (!r.length) return null;
+    const onTime = r.filter(o => o.received <= o.promised).length;
+    const qty = r.reduce((a, o) => a + o.qty, 0);
+    const rej = r.reduce((a, o) => a + o.rejected, 0);
+    const spend = r.reduce((a, o) => a + o.qty * o.price, 0);
+    const ppv = r.reduce((a, o) => a + (o.price - P[o.pn].std) * o.qty, 0);
+    const lead = r.reduce((a, o) => a + (o.received - o.orderDate) / DAY, 0) / r.length;
+    const otd = onTime / r.length, ppm = rej / qty * 1e6;
+    return {s, lines:r.length, otd, ppm, lead, spend, ppv, rating:rating(otd, ppm)};
+  }).filter(Boolean);
+
+  // KPIs
+  const tl = rows.reduce((a, r) => a + r.lines, 0);
+  const tot = rec.filter(o => o.received <= o.promised).length / (rec.length || 1);
+  const tq = rec.reduce((a, o) => a + o.qty, 0), tr = rec.reduce((a, o) => a + o.rejected, 0);
+  const tspend = rows.reduce((a, r) => a + r.spend, 0), tppv = rows.reduce((a, r) => a + r.ppv, 0);
+  const ppmAll = tr / (tq || 1) * 1e6;
+  document.getElementById('scKpis').innerHTML = `
+    <div class="kpi ${tot >= .95 ? 'good' : tot >= .85 ? 'warn' : 'bad'}"><div class="label">On-time delivery</div><div class="value">${pct(tot)}</div><div class="note">${tl} PO lines received &middot; target 95%</div></div>
+    <div class="kpi ${ppmAll <= 500 ? 'good' : ppmAll <= 2000 ? 'warn' : 'bad'}"><div class="label">Quality</div><div class="value">${num(ppmAll)} PPM</div><div class="note">${num(tr)} rejected of ${num(tq)} parts</div></div>
+    <div class="kpi"><div class="label">Spend</div><div class="value">${money(tspend)}</div><div class="note">${rows.length} suppliers</div></div>
+    <div class="kpi ${tppv > 0 ? 'bad' : 'good'}"><div class="label">Purchase price variance</div><div class="value">${tppv >= 0 ? '+' : '−'}${money(Math.abs(tppv))}</div><div class="note">${tppv > 0 ? 'Paid above standard' : 'Paid below standard'}</div></div>
+    <div class="kpi ${rows.filter(r => r.rating === 'C').length ? 'bad' : 'good'}"><div class="label">C-rated suppliers</div><div class="value">${rows.filter(r => r.rating === 'C').length}</div><div class="note">Need an improvement plan</div></div>`;
+
+  // table
+  const cols = [
+    ['name','Supplier',false],['loc','Location',false],['lines','PO lines',true],['spend','Spend',true],
+    ['otd','OTD',true],['ppm','PPM',true],['lead','Avg lead time',true],['ppv','PPV',true],['rating','Rating',false]];
+  const sorted = [...rows].sort((a, b) => {
+    const k = scSort.key; const va = k === 'name' ? a.s.name : k === 'loc' ? a.s.loc : a[k]; const vb = k === 'name' ? b.s.name : k === 'loc' ? b.s.loc : b[k];
+    return (va > vb ? 1 : va < vb ? -1 : 0) * scSort.dir;
+  });
+  const ratingPill = r => `<span class="pill ${r === 'A' ? 'green' : r === 'B' ? 'amber' : 'red'}">${r}</span>`;
+  const otdCell = v => `<span class="pill ${v >= .95 ? 'green' : v >= .85 ? 'amber' : 'red'}">${pct(v)}</span>`;
+  document.getElementById('scTable').innerHTML =
+    `<tr>${cols.map(c => `<th class="sort ${c[2] ? 'num' : ''}" data-key="${c[0]}">${c[1]}${scSort.key === c[0] ? (scSort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>` +
+    sorted.map(r => `<tr><td><b>${r.s.name}</b></td><td>${r.s.loc}</td><td class="num">${r.lines}</td><td class="num">${money(r.spend)}</td>
+      <td class="num">${otdCell(r.otd)}</td><td class="num">${num(r.ppm)}</td><td class="num">${r.lead.toFixed(0)} days</td>
+      <td class="num" style="color:${r.ppv > 0 ? 'var(--red)' : 'var(--green)'}">${r.ppv >= 0 ? '+' : '−'}${money(Math.abs(r.ppv))}</td><td>${ratingPill(r.rating)}</td></tr>`).join('');
+  document.querySelectorAll('#scTable th.sort').forEach(th => th.onclick = () => {
+    const k = th.dataset.key; scSort = {key:k, dir: scSort.key === k ? -scSort.dir : (k === 'name' || k === 'loc' ? 1 : -1)}; renderScorecard();
+  });
+
+  // OTD chart
+  const bySup = [...rows].sort((a, b) => b.otd - a.otd);
+  const colors = bySup.map(r => r.otd >= .95 ? '#2E8B57' : r.otd >= .85 ? '#D98E04' : '#C2412D');
+  if (otdChart) otdChart.destroy();
+  otdChart = new Chart(document.getElementById('otdChart'), {
+    type:'bar',
+    data:{labels:bySup.map(r => r.s.name), datasets:[
+      {label:'OTD', data:bySup.map(r => +(r.otd * 100).toFixed(1)), backgroundColor:colors, borderRadius:4},
+      {type:'line', label:'Target 95%', data:bySup.map(() => 95), borderColor:'#14325C', borderDash:[5,4], pointRadius:0, borderWidth:1.5}]},
+    options:{indexAxis:'y', maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => c.dataset.label + ': ' + c.raw + '%'}}},
+      scales:{x:{min:50, max:100, ticks:{callback:v => v + '%'}}, y:{ticks:{font:{size:11}}}}}
+  });
+
+  // trend chart
+  const mLabels = [], mVals = [];
+  for (let i = months - 1; i >= 0; i--){
+    const mStart = Date.UTC(2026, 11 - i, 1), mEnd = Date.UTC(2026, 12 - i, 1);
+    const r = rec.filter(o => o.received >= mStart && o.received < mEnd);
+    mLabels.push(new Date(mStart).toLocaleDateString('en-US', {month:'short', timeZone:'UTC'}) + (i === 0 ? ' (MTD)' : ''));
+    mVals.push(r.length ? +(r.filter(o => o.received <= o.promised).length / r.length * 100).toFixed(1) : null);
+  }
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(document.getElementById('trendChart'), {
+    type:'line',
+    data:{labels:mLabels, datasets:[
+      {label:'OTD', data:mVals, borderColor:'#2C6FB7', backgroundColor:'#2C6FB7', tension:.25, pointRadius:4},
+      {label:'Target 95%', data:mLabels.map(() => 95), borderColor:'#14325C', borderDash:[5,4], pointRadius:0, borderWidth:1.5}]},
+    options:{maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => c.dataset.label + ': ' + c.raw + '%'}}},
+      scales:{y:{min:60, max:100, ticks:{callback:v => v + '%'}}}}
+  });
+}
+document.getElementById('period').onchange = renderScorecard;
+catSel.onchange = renderScorecard;
+
+// ---------------- OPEN POS ----------------
+const poSupSel = document.getElementById('poSupplier');
+poSupSel.add(new Option('All suppliers', 'all'));
+suppliers.forEach(s => poSupSel.add(new Option(s.name, s.id)));
+
+function poStatus(o){ const d = (o.promised - TODAY) / DAY; if (d < 0) return 'Overdue'; if (d <= 7) return 'Due soon'; return 'On track'; }
+function renderOpenPOs(){
+  const open = pos.filter(o => !o.received).map(o => {
+    const st = poStatus(o);
+    const confDue = addBusinessDays(o.orderDate, 5);
+    const confMissing = !o.confirmed && TODAY > confDue;
+    let action = 'Monitor';
+    if (st === 'Overdue') action = 'Expedite: ask for a new ship date';
+    else if (confMissing) action = 'Request confirmation in Jaggaer';
+    else if (st === 'Due soon') action = 'Check ship date with supplier';
+    return {...o, st, confMissing, action, value:o.qty * o.price, days:Math.round((o.promised - TODAY) / DAY)};
+  });
+  const overdue = open.filter(o => o.st === 'Overdue');
+  document.getElementById('poKpis').innerHTML = `
+    <div class="kpi"><div class="label">Open POs</div><div class="value">${open.length}</div><div class="note">${money(open.reduce((a, o) => a + o.value, 0))} open value</div></div>
+    <div class="kpi ${overdue.length ? 'bad' : 'good'}"><div class="label">Overdue</div><div class="value">${overdue.length}</div><div class="note">${money(overdue.reduce((a, o) => a + o.value, 0))} at risk</div></div>
+    <div class="kpi ${open.filter(o => o.st === 'Due soon').length ? 'warn' : 'good'}"><div class="label">Due within 7 days</div><div class="value">${open.filter(o => o.st === 'Due soon').length}</div><div class="note">Check ship dates</div></div>
+    <div class="kpi ${open.filter(o => o.confMissing).length ? 'warn' : 'good'}"><div class="label">Not confirmed</div><div class="value">${open.filter(o => o.confMissing).length}</div><div class="note">Over 5 business days</div></div>`;
+
+  const fs = poSupSel.value, fst = document.getElementById('poStatus').value, fc = document.getElementById('poConf').value;
+  const order = {'Overdue':0, 'Due soon':1, 'On track':2};
+  const list = open.filter(o => (fs === 'all' || o.sup === fs) && (fst === 'all' || o.st === fst) && (fc === 'all' || o.confMissing))
+                   .sort((a, b) => order[a.st] - order[b.st] || a.days - b.days || b.value - a.value);
+  const stPill = o => o.st === 'Overdue' ? `<span class="pill red">${-o.days} days overdue</span>` : o.st === 'Due soon' ? `<span class="pill amber">Due in ${o.days} days</span>` : `<span class="pill green">On track</span>`;
+  document.getElementById('poTable').innerHTML =
+    `<tr><th>PO number</th><th>Part</th><th>Supplier</th><th class="num">Qty</th><th class="num">Value</th><th>PO date</th><th>Promised</th><th>Status</th><th>Confirmed</th><th>Next action</th></tr>` +
+    (list.length ? list.map(o => `<tr><td>${o.po}</td><td><b>${o.pn}</b><br><span style="color:var(--gray);font-size:12px">${P[o.pn].desc}</span></td>
+      <td>${S[o.sup].name}</td><td class="num">${num(o.qty)}</td><td class="num">${money(o.value)}</td><td style="white-space:nowrap">${fmtDate(o.orderDate)}</td><td style="white-space:nowrap">${fmtDate(o.promised)}</td>
+      <td>${stPill(o)}</td><td>${o.confirmed ? '<span class="pill blue">Yes</span>' : o.confMissing ? '<span class="pill red">Missing</span>' : '<span class="pill gray">Pending</span>'}</td>
+      <td>${o.action}</td></tr>`).join('') : `<tr><td colspan="10" style="color:var(--gray)">No open POs match these filters.</td></tr>`);
+}
+['poSupplier', 'poStatus', 'poConf'].forEach(id => document.getElementById(id).onchange = renderOpenPOs);
+
+// ---------------- QUOTES ----------------
+const quotes = [
+  {sup:'SoCal CNC Works',        region:'US', loc:'Santa Ana, CA',     unit:41.50, tooling:2500, freight:1200,  moq:250,  leadWk:5,  hist:'S2'},
+  {sup:'Midwest Machining Co.',  region:'US', loc:'Indianapolis, IN',  unit:38.90, tooling:3800, freight:2900,  moq:500,  leadWk:6,  hist:'S3'},
+  {sup:'Dongguan Metalworks',    region:'CN', loc:'Dongguan, China',   unit:27.40, tooling:1500, freight:6800,  moq:1000, leadWk:12, hist:null, newPpm:1500, newOtd:.85},
+  {sup:'Alpine Präzision GmbH',  region:'DE', loc:'Freiburg, Germany', unit:35.20, tooling:4200, freight:5400,  moq:500,  leadWk:9,  hist:null, newPpm:300,  newOtd:.93},
+];
+let tcoChart;
+function supHist(id){
+  const r = pos.filter(o => o.received && o.sup === id);
+  const otd = r.filter(o => o.received <= o.promised).length / r.length;
+  const ppm = r.reduce((a, o) => a + o.rejected, 0) / r.reduce((a, o) => a + o.qty, 0) * 1e6;
+  return {otd, ppm};
+}
+function renderQuotes(){
+  const qty = Math.max(1, +document.getElementById('annualQty').value || 0);
+  const tCN = (+document.getElementById('tariffCN').value || 0) / 100, tEU = (+document.getElementById('tariffEU').value || 0) / 100;
+  const w = {cost:+wCost.value, lead:+wLead.value, qual:+wQual.value, otd:+wOtd.value};
+  const wSum = w.cost + w.lead + w.qual + w.otd || 1;
+  ['Cost','Lead','Qual','Otd'].forEach(k => document.getElementById('w' + k + 'V').textContent = Math.round(w[k.toLowerCase()] / wSum * 100) + '%');
+
+  const rows = quotes.map(q => {
+    const h = q.hist ? supHist(q.hist) : {otd:q.newOtd, ppm:q.newPpm};
+    const parts = q.unit * qty;
+    const tariff = q.region === 'CN' ? parts * tCN : q.region === 'DE' ? parts * tEU : 0;
+    const tco = parts + tariff + q.freight + q.tooling;
+    return {...q, ...h, isNew:!q.hist, partsCost:parts, tariff, tco, perPc:tco / qty};
+  });
+  const minT = Math.min(...rows.map(r => r.tco)), minL = Math.min(...rows.map(r => r.leadWk)), minP = Math.min(...rows.map(r => r.ppm)), maxO = Math.max(...rows.map(r => r.otd));
+  rows.forEach(r => {
+    r.sCost = minT / r.tco * 100; r.sLead = minL / r.leadWk * 100; r.sQual = (minP + 100) / (r.ppm + 100) * 100; r.sOtd = r.otd / maxO * 100;
+    r.score = (r.sCost * w.cost + r.sLead * w.lead + r.sQual * w.qual + r.sOtd * w.otd) / wSum;
+  });
+  const best = rows.reduce((a, b) => b.score > a.score ? b : a);
+  const cheapestUnit = rows.reduce((a, b) => b.unit < a.unit ? b : a);
+  const moqWarn = r => r.moq > qty / 4 ? ` <span class="pill amber" title="MOQ is more than a quarter of annual volume">high</span>` : '';
+  document.getElementById('quoteTable').innerHTML =
+    `<tr><th>Supplier</th><th class="num">Unit price</th><th class="num">Parts cost</th><th class="num">Tariff</th><th class="num">Freight / yr</th><th class="num">Tooling</th><th class="num">TCO year 1</th><th class="num">TCO per pc</th><th class="num">MOQ</th><th class="num">Lead time</th><th class="num">PPM</th><th class="num">OTD</th><th class="num">Score</th></tr>` +
+    rows.sort((a, b) => b.score - a.score).map(r => `<tr class="${r === best ? 'winner' : ''}"><td><b>${r.sup}</b><br><span style="color:var(--gray);font-size:12px">${r.loc}${r.isNew ? ' &middot; new supplier' : ''}</span></td>
+      <td class="num">${money2(r.unit)}</td><td class="num">${money(r.partsCost)}</td><td class="num">${r.tariff ? money(r.tariff) : '–'}</td><td class="num">${money(r.freight)}</td>
+      <td class="num">${money(r.tooling)}</td><td class="num"><b>${money(r.tco)}</b></td><td class="num">${money2(r.perPc)}</td><td class="num">${num(r.moq)}${moqWarn(r)}</td>
+      <td class="num">${r.leadWk} wk</td><td class="num">${num(r.ppm)}${r.isNew ? '*' : ''}</td><td class="num">${pct(r.otd)}${r.isNew ? '*' : ''}</td><td class="num"><b>${r.score.toFixed(0)}</b></td></tr>`).join('') +
+    `<tr><td colspan="13" style="color:var(--gray);font-size:12px">* New supplier: estimated from qualification audit and samples until there is a track record.</td></tr>`;
+  const lowestTco = rows.reduce((a, b) => b.tco < a.tco ? b : a);
+  let txt = `<b>Recommendation: ${best.sup}</b> scores highest (${best.score.toFixed(0)} of 100) with a year-one TCO of ${money(best.tco)}.`;
+  if (lowestTco !== best) {
+    const weak = [];
+    if (lowestTco.leadWk > best.leadWk) weak.push(`a ${lowestTco.leadWk}-week lead time`);
+    if (lowestTco.ppm > best.ppm) weak.push(`${num(lowestTco.ppm)} PPM${lowestTco.isNew ? ' (estimated)' : ''}`);
+    if (lowestTco.otd < best.otd) weak.push(`${pct(lowestTco.otd)} on-time delivery${lowestTco.isNew ? ' (estimated)' : ''}`);
+    if (lowestTco.moq > best.moq) weak.push(`a ${num(lowestTco.moq)}-piece MOQ`);
+    txt += ` ${lowestTco.sup} has the lowest TCO (${money(lowestTco.tco)}), ${money(best.tco - lowestTco.tco)} less, but ${weak.length ? weak.join(', ') : 'its other criteria'} cost it points.${lowestTco.isNew ? ' Consider it as a second source once it has a track record.' : ''}`;
+  } else if (cheapestUnit !== best) {
+    txt += ` ${cheapestUnit.sup} has the lowest unit price (${money2(cheapestUnit.unit)}), but ${cheapestUnit.tariff ? 'tariffs, ' : ''}freight and tooling make its total cost higher.`;
+  }
+  document.getElementById('quoteRec').innerHTML = txt;
+
+  if (tcoChart) tcoChart.destroy();
+  const cr = [...rows].sort((a, b) => a.tco - b.tco);
+  tcoChart = new Chart(document.getElementById('tcoChart'), {
+    type:'bar',
+    data:{labels:cr.map(r => r.sup), datasets:[
+      {label:'Parts', data:cr.map(r => Math.round(r.partsCost)), backgroundColor:'#14325C'},
+      {label:'Tariff', data:cr.map(r => Math.round(r.tariff)), backgroundColor:'#C2412D'},
+      {label:'Freight', data:cr.map(r => r.freight), backgroundColor:'#2C6FB7'},
+      {label:'Tooling', data:cr.map(r => r.tooling), backgroundColor:'#1F8A84'}]},
+    options:{maintainAspectRatio:false, plugins:{tooltip:{callbacks:{label:c => c.dataset.label + ': ' + money(c.raw)}}},
+      scales:{x:{stacked:true}, y:{stacked:true, ticks:{callback:v => '$' + (v / 1000) + 'k'}}}}
+  });
+}
+const wCost = document.getElementById('wCost'), wLead = document.getElementById('wLead'), wQual = document.getElementById('wQual'), wOtd = document.getElementById('wOtd');
+['annualQty','tariffCN','tariffEU','wCost','wLead','wQual','wOtd'].forEach(id => document.getElementById(id).oninput = renderQuotes);
+
+// ---------------- KANBAN ----------------
+const kanban = [
+  {pn:'71270510', binSize:500, bins:4, full:2, empty:1, repl:1, usage:140, lead:6,  overdueRepl:0},
+  {pn:'71270526', binSize:400, bins:3, full:1, empty:1, repl:1, usage:120, lead:6,  overdueRepl:1},
+  {pn:'71230152', binSize:2000,bins:5, full:3, empty:0, repl:2, usage:260, lead:14, overdueRepl:0},
+  {pn:'71230168', binSize:1500,bins:4, full:1, empty:2, repl:1, usage:230, lead:14, overdueRepl:1},
+  {pn:'71260412', binSize:100, bins:6, full:5, empty:1, repl:0, usage:28,  lead:5,  overdueRepl:0},
+  {pn:'71260428', binSize:50,  bins:4, full:2, empty:1, repl:1, usage:12,  lead:5,  overdueRepl:0},
+  {pn:'71240226', binSize:100, bins:5, full:4, empty:0, repl:1, usage:22,  lead:7,  overdueRepl:0},
+  {pn:'71230145', binSize:250, bins:7, full:6, empty:0, repl:1, usage:55,  lead:5,  overdueRepl:0},
+  {pn:'71250327', binSize:200, bins:3, full:1, empty:1, repl:1, usage:45,  lead:10, overdueRepl:1},
+];
+function renderKanban(){
+  const rows = kanban.map(k => {
+    const p = P[k.pn];
+    const coverage = k.full * k.binSize / k.usage;
+    const rec = Math.ceil(k.usage * k.lead * 1.2 / k.binSize) + 1;
+    const sizing = k.bins < rec ? 'few' : k.bins >= rec + 2 ? 'many' : 'ok';
+    const cov = coverage < k.lead ? 'red' : coverage < k.lead * 1.5 ? 'amber' : 'green';
+    return {...k, p, coverage, rec, sizing, cov};
+  });
+  document.getElementById('kbKpis').innerHTML = `
+    <div class="kpi"><div class="label">Kanban parts</div><div class="value">${rows.length}</div><div class="note">${rows.reduce((a, r) => a + r.bins, 0)} bins in total</div></div>
+    <div class="kpi ${rows.reduce((a, r) => a + r.empty, 0) ? 'warn' : 'good'}"><div class="label">Empty bins</div><div class="value">${rows.reduce((a, r) => a + r.empty, 0)}</div><div class="note">Cards sent to suppliers</div></div>
+    <div class="kpi ${rows.reduce((a, r) => a + r.overdueRepl, 0) ? 'bad' : 'good'}"><div class="label">Late replenishments</div><div class="value">${rows.reduce((a, r) => a + r.overdueRepl, 0)}</div><div class="note">Past replenishment lead time</div></div>
+    <div class="kpi ${rows.filter(r => r.cov === 'red').length ? 'bad' : 'good'}"><div class="label">Coverage alerts</div><div class="value">${rows.filter(r => r.cov === 'red').length}</div><div class="note">Stock won't last the lead time</div></div>
+    <div class="kpi ${rows.filter(r => r.sizing !== 'ok').length ? 'warn' : 'good'}"><div class="label">Bin count to review</div><div class="value">${rows.filter(r => r.sizing !== 'ok').length}</div><div class="note">Too few or too many bins</div></div>`;
+  const binBar = r => {
+    const w = 100 / r.bins;
+    return `<div class="bar" style="display:flex;gap:2px;background:none">${
+      Array.from({length:r.bins}, (_, i) => `<i style="width:${w}%;border-radius:2px;background:${i < r.full ? '#2E8B57' : i < r.full + r.repl ? '#2C6FB7' : '#C2412D'}"></i>`).join('')}</div>`;
+  };
+  const order = {red:0, amber:1, green:2};
+  document.getElementById('kbTable').innerHTML =
+    `<tr><th>Part</th><th>Supplier</th><th class="num">Bin size</th><th>Bins</th><th class="num">Full / repl. / empty</th><th class="num">Usage per day</th><th class="num">Repl. lead time</th><th class="num">Coverage</th><th class="num">Recommended bins</th><th>Bin check</th><th>Late repl.</th></tr>` +
+    rows.sort((a, b) => order[a.cov] - order[b.cov] || b.overdueRepl - a.overdueRepl).map(r => `<tr><td><b>${r.pn}</b><br><span style="color:var(--gray);font-size:12px">${r.p.desc}</span></td>
+      <td>${S[r.p.sup].name}</td><td class="num">${num(r.binSize)}</td><td style="min-width:110px">${binBar(r)}</td>
+      <td class="num">${r.full} / ${r.repl} / ${r.empty}</td><td class="num">${num(r.usage)}</td><td class="num">${r.lead} days</td>
+      <td class="num"><span class="pill ${r.cov}">${r.coverage.toFixed(1)} days</span></td><td class="num">${r.rec} <span style="color:var(--gray)">(now ${r.bins})</span></td>
+      <td>${r.sizing === 'few' ? '<span class="pill red">Too few bins</span>' : r.sizing === 'many' ? '<span class="pill amber">Too many bins</span>' : '<span class="pill green">OK</span>'}</td>
+      <td>${r.overdueRepl ? '<span class="pill red">Expedite</span>' : '<span class="pill gray">–</span>'}</td></tr>`).join('') +
+    `<tr><td colspan="11" style="color:var(--gray);font-size:12px">Bins: <span style="color:#2E8B57">&#9632;</span> full &nbsp; <span style="color:#2C6FB7">&#9632;</span> in replenishment &nbsp; <span style="color:#C2412D">&#9632;</span> empty (card sent)</td></tr>`;
+}
+
+// ---------------- navigation ----------------
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === b.dataset.page));
+});
+renderScorecard(); renderOpenPOs(); renderQuotes(); renderKanban();
+</script>
+</body>
+</html>
