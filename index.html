@@ -340,7 +340,6 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
   </section>
   <!-- P1 Procurement overview -->
   <div id="pg-pur" class="page" role="tabpanel" aria-labelledby="tab-pur" hidden>
-    <div class="pbar"><span class="flabel">As of</span><span class="pfix" id="purToday"></span><span class="prange" id="purRange"></span></div>
     <section class="kpis" aria-label="Purchasing key figures" id="purKpis"></section>
     <div class="grid2">
       <section class="panel" aria-labelledby="otdH">
@@ -1336,7 +1335,6 @@ function renderPurch(){
   if(!PD.hasBom){['purKpis','purActions','spendBars','ppvBody','mrpBody','reqBody','poBody','supBody','rcBody'].forEach(id=>$(id).innerHTML='');
     $('purKpis').innerHTML='<p class="empty">The purchasing pages use the bill of materials for the sample products. Load the sample data to see them.</p>';return;}
   // overview
-  $('purToday').textContent=dfmt(C.today);$('purRange').textContent='Receipts '+rangeTxt(C.ms[0],C.ms[C.ms.length-1]);
   const late=C.pos.filter(p=>p.late>0),openV=C.pos.reduce((a,p)=>a+p.value,0),now=C.mrp.filter(m=>m.status==='now'||m.status==='late');
   const tr=(a,b)=>isFinite(a)&&isFinite(b)?`<span class="trend ${a>=b?'up':'dn'}">${a>=b?'▲':'▼'} ${pct(a,0)} last 3 mo</span>`:'';
   $('purKpis').innerHTML=
