@@ -19,6 +19,8 @@ Overview, Forecast, Accuracy, Exceptions, Inventory and Demand Review. This part
 
 ## Procurement
 
+A **My commodities** filter at the top lets a buyer show only their own commodity groups. Every procurement page follows it, and the browser remembers the choice.
+
 - **Overview:** spend, supplier on-time delivery, quality (PPM), purchase price variance, open POs, and today's actions.
 - **Material Needs:** which parts need to be ordered, how many and by when. Part requirements come from the consensus demand plan multiplied by the bill of materials, with safety stock, order-by date and status (Covered, Plan, Order now, Late). If you change the consensus on Demand Review, the needs update. The dashboard shows where to act; purchase orders are created in SAP.
 - **Open POs:** late, unconfirmed and due-soon orders. Shows how many days the stock on hand still covers, and the next step for expediting.

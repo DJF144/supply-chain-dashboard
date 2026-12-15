@@ -268,6 +268,11 @@ details.wu summary:focus-visible{outline:2px solid var(--blue);outline-offset:2p
 details.wu ul{margin:6px 0 4px;padding:8px 10px;list-style:none;background:var(--soft);border-radius:6px;display:grid;gap:3px;font-size:12.5px;white-space:normal}
 details.wu li span{font:600 11.5px var(--f-mono);margin-right:4px}
 details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mono)}
+.combar{padding:12px 18px}
+.combar .cbhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}
+.combar h2{margin:0}
+.combar .note{margin:0}
+.combar .pill-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
 
 </style></head><body>
 <header class="band">
@@ -328,6 +333,11 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
     </div>
   </div>
 
+  <!-- Commodity filter (procurement section) -->
+  <section class="panel combar" id="comBar" aria-labelledby="comH" hidden>
+    <div class="cbhead"><h2 id="comH">My commodities</h2><span class="note" id="comNote"></span></div>
+    <div class="filters" id="comChips" role="group" aria-label="Filter by commodity group" style="margin:0"></div>
+  </section>
   <!-- P1 Procurement overview -->
   <div id="pg-pur" class="page" role="tabpanel" aria-labelledby="tab-pur" hidden>
     <div class="pbar"><span class="flabel">As of</span><span class="pfix" id="purToday"></span><span class="prange" id="purRange"></span></div>
@@ -1231,7 +1241,8 @@ const PARTS=[
  {id:'P-8002',name:'Phosphate reagent pack',sup:'S08',price:11.8,lt:4,moq:200,bom:per(['AN-PO4'],2)},
  {id:'P-9001',name:'Shipping carton set',sup:'S09',price:1.75,lt:2,moq:2000,bom:per(P_ALL)},
  {id:'P-9101',name:'Screw kit M4, stainless',sup:'S10',price:.55,lt:1,moq:5000,bom:{...per(P_TX),'AS-10':1}}];
-const PUI={mrpF:'All',poF:'All',poSup:'All',sup:'S03',wu:new Set()};
+const PUI={mrpF:'All',poF:'All',poSup:'All',sup:'S03',wu:new Set(),coms:new Set()};
+try{const v=JSON.parse(localStorage.getItem('scd-coms')||'[]');if(Array.isArray(v))v.forEach(c=>PUI.coms.add(c));}catch(e){}
 const PSET={otdT:.95,ppmT:500};
 let PD=null;
 const usd=v=>isFinite(v)?(v<0?'−':'')+'$'+nf.format(Math.round(Math.abs(v))):'—';
@@ -1270,7 +1281,8 @@ function purchBase(){
 
 function purchCalc(){
   if(!PD||PD.data!==DATA)PD=purchBase();
-  const {today,ms,rec,open,parts}=PD,z=R.z,H=Math.min(6,R.fut.length);
+  const keep=id=>!PUI.coms.size||PUI.coms.has(SUPM.get(id).com);
+  const {today,ms}=PD,rec=PD.rec.filter(x=>keep(x.sup)),open=PD.open.filter(x=>keep(x.sup)),parts=PD.parts.filter(p=>keep(p.sup)),z=R.z,H=Math.min(6,R.fut.length);
   // monthly requirements from the consensus plan
   const futBySku=new Map();for(const s of R.series){if(!futBySku.has(s.sku))futBySku.set(s.sku,new Array(H).fill(0));const a=futBySku.get(s.sku);for(let h=0;h<H;h++)a[h]+=s.plan[h].cons;}
   const mStart=R.fut.slice(0,H).map(m=>dnum(m+'-01')),mDays=mStart.map((d,h)=>(h<H-1?mStart[h+1]:dnum(R.fut[H]?R.fut[H]+'-01':R.fut[H-1]+'-28')+3)-d);
@@ -1299,7 +1311,7 @@ function purchCalc(){
     else if(o.recv>0){st='warn';step='Partially received: confirm remaining quantity.';}
     return {...o,desc:m?m.name:o.part,supName:S.name,late,openQ,value:openQ*o.price,covDays,st,step,dueSoon:o.due>=today&&o.due-today<=7};});
   // supplier metrics (last 12 months of receipts)
-  const sup=SUPP.map(S=>{const rr=rec.filter(x=>x.sup===S.id),r3=rr.filter(x=>x.i>=9),ot=l=>l.length?l.filter(x=>x.delay<=0).length/l.length:NaN;
+  const sup=SUPP.filter(S=>keep(S.id)).map(S=>{const rr=rec.filter(x=>x.sup===S.id),r3=rr.filter(x=>x.i>=9),ot=l=>l.length?l.filter(x=>x.delay<=0).length/l.length:NaN;
     const spend=rr.reduce((a,x)=>a+x.qty*x.price,0),stdv=rr.reduce((a,x)=>a+x.qty*x.std,0),qty=rr.reduce((a,x)=>a+x.qty,0),rej=rr.reduce((a,x)=>a+x.rej,0);
     const otd=ot(rr),ppm=qty?rej/qty*1e6:NaN,ppv=spend-stdv,ppvp=stdv?ppv/stdv:NaN,lt=rr.length?rr.reduce((a,x)=>a+(x.recd-x.pod),0)/rr.length/7:NaN;
     const score=Math.round(100*(.5*(isFinite(otd)?otd:0)+.3*Math.max(0,1-ppm/2500)+.2*Math.max(0,1-Math.max(0,ppvp)/.08)));
@@ -1310,14 +1322,17 @@ function purchCalc(){
   const tot={spend:sup.reduce((a,s)=>a+s.spend,0),ppv:sup.reduce((a,s)=>a+s.ppv,0)};tot.ppvp=tot.ppv/(tot.spend-tot.ppv);
   const qtyAll=allRec.reduce((a,x)=>a+x.qty,0);tot.ppm=qtyAll?allRec.reduce((a,x)=>a+x.rej,0)/qtyAll*1e6:NaN;
   tot.otd=allRec.length?allRec.filter(x=>x.delay<=0).length/allRec.length:NaN;tot.otd3=(()=>{const l=allRec.filter(x=>x.i>=9);return l.length?l.filter(x=>x.delay<=0).length/l.length:NaN;})();
-  const coms=[...new Set(SUPP.map(s=>s.com))].map(c=>{const ss=sup.filter(s=>s.com===c),sp=ss.reduce((a,s)=>a+s.spend,0),pv=ss.reduce((a,s)=>a+s.ppv,0);return {com:c,spend:sp,ppv:pv,ppvp:pv/(sp-pv),note:ss.map(s=>s.note).join('; ')};}).filter(c=>c.spend>0).sort((a,b)=>b.spend-a.spend);
+  const coms=[...new Set(SUPP.filter(S=>keep(S.id)).map(s=>s.com))].map(c=>{const ss=sup.filter(s=>s.com===c),sp=ss.reduce((a,s)=>a+s.spend,0),pv=ss.reduce((a,s)=>a+s.ppv,0);return {com:c,spend:sp,ppv:pv,ppvp:pv/(sp-pv),note:ss.map(s=>s.note).join('; ')};}).filter(c=>c.spend>0).sort((a,b)=>b.spend-a.spend);
   return {today,ms,mrp,pos,sup,otdM,tot,coms};
 }
 let PC=null;
 try{Object.defineProperty(window,'__PC',{get:()=>PC});}catch(e){}
 
+function renderComBar(){const all=[...new Set(SUPP.map(s=>s.com))];[...PUI.coms].forEach(c=>{if(!all.includes(c))PUI.coms.delete(c);});
+  $('comChips').innerHTML=`<button type="button" class="pill-btn" data-com="__all" aria-pressed="${!PUI.coms.size}">All commodities</button>`+all.map(c=>`<button type="button" class="pill-btn" data-com="${esc(c)}" aria-pressed="${PUI.coms.has(c)}">${esc(c)}</button>`).join('');
+  $('comNote').textContent=PUI.coms.size?`Showing ${PUI.coms.size} of ${all.length} commodity groups`:`Showing all ${all.length} commodity groups`;}
 function renderPurch(){
-  PC=purchCalc();const C=PC;
+  renderComBar();PC=purchCalc();const C=PC;
   if(!PD.hasBom){['purKpis','purActions','spendBars','ppvBody','mrpBody','reqBody','poBody','supBody','rcBody'].forEach(id=>$(id).innerHTML='');
     $('purKpis').innerHTML='<p class="empty">The purchasing pages use the bill of materials for the sample products. Load the sample data to see them.</p>';return;}
   // overview
@@ -1336,8 +1351,8 @@ function renderPurch(){
   late.filter(p=>p.st!=='bad').forEach(p=>acts.push({sev:2,t:`Follow up PO ${p.po} · ${p.desc}`,d:`${p.supName} · ${p.late} days late`,v:nf.format(p.openQ),u:'open qty'}));
   C.pos.filter(p=>!p.conf&&!p.late).forEach(p=>acts.push({sev:3,t:`Get confirmation for PO ${p.po}`,d:`${p.supName} · due ${dfmt(p.due)}`,v:nf.format(p.openQ),u:'open qty'}));
   $('purActions').innerHTML=acts.slice(0,6).map(a=>`<div class="act"><span class="tag" style="background:${a.sev===0?'var(--bad)':a.sev===1?'var(--red)':'var(--warn)'}"></span><div><b>${esc(a.t)}</b><div class="mut">${esc(a.d)}</div></div><div style="text-align:right"><b style="font:500 20px var(--f-display)">${a.v}</b><div class="mut" style="font:500 11px var(--f-mono)">${a.u}</div></div></div>`).join('')+(acts.length>6?`<p class="note" style="margin:4px 0 0">+ ${acts.length-6} more on Material Needs and Open POs</p>`:'')||'<p class="empty">Nothing urgent today.</p>';
-  const cnt=f=>C.mrp.filter(f).length;
-  $('purStatus').innerHTML=`<div><b style="color:var(--bad)">${cnt(m=>m.status==='now'||m.status==='late')}</b><span>Parts to order now</span></div><div><b>${cnt(m=>m.status==='plan')}</b><span>Orders to plan</span></div><div><b>${cnt(m=>m.status==='ok')}</b><span>Parts covered</span></div><div><b style="color:var(--bad)">${C.pos.filter(p=>p.st==='bad').length}</b><span>Line-down risks</span></div><div><b>${C.pos.filter(p=>p.late>0).length}</b><span>Late POs</span></div><div><b>${C.pos.filter(p=>p.dueSoon).length}</b><span>POs due in 7 days</span></div>`;
+  const cnt=f=>C.mrp.filter(f).length,red=v=>v>0?' style="color:var(--bad)"':'';
+  $('purStatus').innerHTML=`<div><b${red(cnt(m=>m.status==='now'||m.status==='late'))}>${cnt(m=>m.status==='now'||m.status==='late')}</b><span>Parts to order now</span></div><div><b>${cnt(m=>m.status==='plan')}</b><span>Orders to plan</span></div><div><b>${cnt(m=>m.status==='ok')}</b><span>Parts covered</span></div><div><b${red(C.pos.filter(p=>p.st==='bad').length)}>${C.pos.filter(p=>p.st==='bad').length}</b><span>Line-down risks</span></div><div><b>${C.pos.filter(p=>p.late>0).length}</b><span>Late POs</span></div><div><b>${C.pos.filter(p=>p.dueSoon).length}</b><span>POs due in 7 days</span></div>`;
   const mx=Math.max(...C.coms.map(c=>c.spend));
   $('spendBars').innerHTML=C.coms.map(c=>`<div class="r"><span>${esc(c.com)}</span><span class="t"><i style="width:${(c.spend/mx*100).toFixed(1)}%"></i></span><span class="v">${kusd(c.spend)}<small>${pct(c.spend/C.tot.spend,0)}</small></span></div>`).join('');
   $('ppvBody').innerHTML=C.coms.map(c=>`<tr><td class="l">${esc(c.com)}</td>${td(kusd(c.spend))}${td((c.ppv>0?'+':'')+kusd(c.ppv))}<td class="num">${Math.abs(c.ppvp)>.03?pill(c.ppvp>0?'bad':'ok',spct(c.ppvp)):spct(c.ppvp)}</td><td class="l" style="white-space:normal;color:var(--muted)">${esc(c.note)}</td></tr>`).join('')+
@@ -1381,6 +1396,10 @@ function drawPurch(){if(!PC||!PD.hasBom)return;const C=PC,labels=C.ms.map(mLabel
     lineChart($('supTrend'),{labels,series:[{values:roll,color:'var(--blue)',end:true},{values:labels.map(()=>PSET.otdT),color:'var(--red)',dash:true}],yMin:Math.floor(mn*20)/20,yMax:1,fmt:v=>pct(v,0),tipFmt:i=>`${labels[i]}<br>On-time, last 3 months <b>${pct(roll[i])}</b>`});}
 }
 $('mrpBody').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.wu)return;d.open?PUI.wu.add(d.dataset.wu):PUI.wu.delete(d.dataset.wu);},true);
+$('comChips').addEventListener('click',e=>{const b=e.target.closest('[data-com]');if(!b)return;const c=b.dataset.com;
+  if(c==='__all')PUI.coms.clear();else PUI.coms.has(c)?PUI.coms.delete(c):PUI.coms.add(c);
+  try{localStorage.setItem('scd-coms',JSON.stringify([...PUI.coms]));}catch(e){}
+  PUI.poSup='All';renderPurch();draw();});
 $('mrpFilter').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;PUI.mrpF=b.dataset.mf;renderMrp();});
 $('poFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;PUI.poF=b.dataset.pf;renderPo();});
 $('poSup').addEventListener('change',e=>{PUI.poSup=e.target.value;renderPo();});
@@ -1404,7 +1423,7 @@ const PR_PAGES=['pur','mrp','po','sup','pset'],LASTP={dp:'dash',pr:'pur'};
 function modSync(t){const m=PR_PAGES.includes(t)?'pr':'dp';LASTP[m]=t;
   document.querySelectorAll('nav.tabs .tab').forEach(b=>{b.hidden=(b.dataset.mod||'dp')!==m;});
   document.querySelectorAll('.modsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sw===m));
-  $('ctxMod').textContent=m==='pr'?'Procurement':'Demand Planning';}
+  $('ctxMod').textContent=m==='pr'?'Procurement':'Demand Planning';$('comBar').hidden=m!=='pr';}
 document.querySelectorAll('.modsw button').forEach(b=>b.addEventListener('click',()=>showTab(LASTP[b.dataset.sw])));
 modSync('dash');
 
