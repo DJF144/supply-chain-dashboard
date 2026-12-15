@@ -26,7 +26,7 @@ A **My commodities** filter at the top lets a buyer show only their own commodit
 - **Open POs:** late, unconfirmed and due-soon orders. Shows how many days the stock on hand still covers, and the next step for expediting.
 - **Suppliers:** top supplier scorecard with on-time delivery, PPM, actual lead time, PPV, sole-source flag, score and A/B/C rating, plus supplier detail and recent receipts.
 
-- **Strategy:** Kraljic matrix. Commodity groups are placed by spend (profit impact) and a supply risk score built from supplier count, sole source, lead time, delivery and quality performance, import and technical complexity, with a suggested strategy for each. Switch between commodity groups and suppliers, adjust the risk weights and thresholds with sliders, and click a bubble to see why it scores as it does and the suggested action.
+- **Strategy:** Kraljic matrix. Commodity groups are placed by spend (profit impact) and a supply risk score built from supplier count, sole source, lead time, delivery and quality performance, import and technical complexity, with a suggested strategy for each. Supply risk is rated 1–5 on eight criteria (supplier alternatives, switching cost, lead time, delivery, quality, country and tariff risk, complexity, financial health). The dashboard suggests each rating from data or an estimate; buyers can enter their own rating with a reason, saved in the browser. Switch between commodity groups and suppliers and adjust weights and thresholds with sliders.
 - **Settings:** targets for on-time delivery and quality (PPM), plus how each number is calculated.
 
 Built by David Fulton.
