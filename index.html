@@ -273,7 +273,7 @@ td.l,th.l{text-align:left!important}
       <button type="button" class="tab" role="tab" id="tab-data" aria-controls="pg-data" aria-selected="false">Data</button>
       <button type="button" class="tab" role="tab" id="tab-set" aria-controls="pg-set" aria-selected="false">Settings</button>
       <button type="button" class="tab" role="tab" id="tab-pur" aria-controls="pg-pur" aria-selected="false" data-mod="pr" hidden>Overview</button>
-      <button type="button" class="tab" role="tab" id="tab-mrp" aria-controls="pg-mrp" aria-selected="false" data-mod="pr" hidden>MRP</button>
+      <button type="button" class="tab" role="tab" id="tab-mrp" aria-controls="pg-mrp" aria-selected="false" data-mod="pr" hidden>Material Needs</button>
       <button type="button" class="tab" role="tab" id="tab-po" aria-controls="pg-po" aria-selected="false" data-mod="pr" hidden>Open POs</button>
       <button type="button" class="tab" role="tab" id="tab-sup" aria-controls="pg-sup" aria-selected="false" data-mod="pr" hidden>Suppliers</button>
       <button type="button" class="tab" role="tab" id="tab-pset" aria-controls="pg-pset" aria-selected="false" data-mod="pr" hidden>Settings</button>
@@ -350,13 +350,13 @@ td.l,th.l{text-align:left!important}
     </div>
   </div>
 
-  <!-- P2 MRP / purchase proposals -->
+  <!-- P2 Material needs -->
   <div id="pg-mrp" class="page" role="tabpanel" aria-labelledby="tab-mrp" hidden>
     <section class="panel" aria-labelledby="mrpH">
-      <h2 id="mrpH">Purchase proposals</h2>
-      <p class="note">Component requirements = consensus demand plan × bill of materials. Change the consensus on Demand Review and the proposals update.</p>
+      <h2 id="mrpH">Material needs by part</h2>
+      <p class="note">Part requirements = consensus demand plan × bill of materials. Change the consensus on Demand Review and the needs update. This page shows where to act; purchase orders are created in SAP.</p>
       <div class="filters" id="mrpFilter" role="group" aria-label="Filter proposals"></div>
-      <div class="tbl"><table><thead><tr><th class="l">Part</th><th class="l">Supplier</th><th>On hand</th><th>Open POs</th><th>Safety stock</th><th>Need: lead time + 1 mo</th><th>Stock covers (days)</th><th>Order by</th><th class="c">Status</th><th>Proposed qty · value</th><th class="c">Action</th></tr></thead><tbody id="mrpBody"></tbody></table></div>
+      <div class="tbl"><table><thead><tr><th class="l">Part</th><th class="l">Supplier</th><th>On hand</th><th>Open POs</th><th>Safety stock</th><th>Need: lead time + 1 mo</th><th>Stock covers (days)</th><th>Order by</th><th class="c">Status</th><th>Suggested qty · value</th></tr></thead><tbody id="mrpBody"></tbody></table></div>
     </section>
     <section class="panel" aria-labelledby="reqH">
       <h2 id="reqH">Component requirements · next 6 months</h2>
@@ -1321,10 +1321,10 @@ function renderPurch(){
     kpiCard('Open purchase orders',String(C.pos.length),`${kusd(openV)} · ${late.length?pill('bad',late.length+' late'):pill('ok','none late')}`);
   const acts=[];
   late.filter(p=>p.st==='bad').forEach(p=>acts.push({sev:0,t:`Expedite PO ${p.po} · ${p.desc}`,d:`${p.supName} · ${p.late} days late · stock covers ${p.covDays} days`,v:nf.format(p.openQ),u:'open qty'}));
-  now.forEach(m=>acts.push({sev:1,t:`Order ${m.name} (${m.id})`,d:`${m.supName} · lead time ${m.lt} wks · ${m.status==='late'?'needed '+dfmt(m.need)+', ask for a shorter lead time':'order by '+dfmt(m.orderBy)}`,v:nf.format(m.qty),u:'proposed qty'}));
+  now.forEach(m=>acts.push({sev:1,t:`Order ${m.name} (${m.id})`,d:`${m.supName} · lead time ${m.lt} wks · ${m.status==='late'?'needed '+dfmt(m.need)+', ask for a shorter lead time':'order by '+dfmt(m.orderBy)}`,v:nf.format(m.qty),u:'suggested qty'}));
   late.filter(p=>p.st!=='bad').forEach(p=>acts.push({sev:2,t:`Follow up PO ${p.po} · ${p.desc}`,d:`${p.supName} · ${p.late} days late`,v:nf.format(p.openQ),u:'open qty'}));
   C.pos.filter(p=>!p.conf&&!p.late).forEach(p=>acts.push({sev:3,t:`Get confirmation for PO ${p.po}`,d:`${p.supName} · due ${dfmt(p.due)}`,v:nf.format(p.openQ),u:'open qty'}));
-  $('purActions').innerHTML=acts.slice(0,6).map(a=>`<div class="act"><span class="tag" style="background:${a.sev===0?'var(--bad)':a.sev===1?'var(--red)':'var(--warn)'}"></span><div><b>${esc(a.t)}</b><div class="mut">${esc(a.d)}</div></div><div style="text-align:right"><b style="font:500 20px var(--f-display)">${a.v}</b><div class="mut" style="font:500 11px var(--f-mono)">${a.u}</div></div></div>`).join('')+(acts.length>6?`<p class="note" style="margin:4px 0 0">+ ${acts.length-6} more on MRP and Open POs</p>`:'')||'<p class="empty">Nothing urgent today.</p>';
+  $('purActions').innerHTML=acts.slice(0,6).map(a=>`<div class="act"><span class="tag" style="background:${a.sev===0?'var(--bad)':a.sev===1?'var(--red)':'var(--warn)'}"></span><div><b>${esc(a.t)}</b><div class="mut">${esc(a.d)}</div></div><div style="text-align:right"><b style="font:500 20px var(--f-display)">${a.v}</b><div class="mut" style="font:500 11px var(--f-mono)">${a.u}</div></div></div>`).join('')+(acts.length>6?`<p class="note" style="margin:4px 0 0">+ ${acts.length-6} more on Material Needs and Open POs</p>`:'')||'<p class="empty">Nothing urgent today.</p>';
   const cnt=f=>C.mrp.filter(f).length,rated=k=>C.sup.filter(s=>s.rating===k).length;
   $('purStatus').innerHTML=`<div><b style="color:var(--bad)">${cnt(m=>m.status==='now'||m.status==='late')}</b><span>Parts to order now</span></div><div><b>${cnt(m=>m.status==='plan')}</b><span>Orders to plan</span></div><div><b>${cnt(m=>m.status==='ok')}</b><span>Parts covered</span></div><div><b style="color:var(--bad)">${C.pos.filter(p=>p.st==='bad').length}</b><span>Line-down risks</span></div><div><b>${rated('A')} / ${rated('B')} / ${rated('C')}</b><span>Suppliers A / B / C</span></div><div><b>${C.sup.filter(s=>s.sole).length}</b><span>Sole-source suppliers</span></div>`;
   const mx=Math.max(...C.coms.map(c=>c.spend));
@@ -1337,7 +1337,7 @@ const ST={ok:['ok','Covered'],plan:['warn','Plan'],now:['bad','Order now'],late:
 function renderMrp(){const C=PC,fl=['All','Order now','Plan','Covered'];
   chips($('mrpFilter'),fl,PUI.mrpF,'mf',v=>v==='All'?'All parts':v+` (${v==='Order now'?C.mrp.filter(m=>m.status==='now'||m.status==='late').length:v==='Plan'?C.mrp.filter(m=>m.status==='plan').length:C.mrp.filter(m=>m.status==='ok').length})`);
   const ord={late:0,now:1,plan:2,ok:3},rows=C.mrp.filter(m=>PUI.mrpF==='All'||(PUI.mrpF==='Order now'?(m.status==='now'||m.status==='late'):PUI.mrpF==='Plan'?m.status==='plan':m.status==='ok')).sort((a,b)=>ord[a.status]-ord[b.status]||(a.orderBy??1e9)-(b.orderBy??1e9));
-  $('mrpBody').innerHTML=rows.map(m=>`<tr class="${m.status==='now'||m.status==='late'?'hl':''}"><td class="l" title="Used in ${esc(m.where.join(', '))}"><b>${esc(m.id)}</b> ${esc(m.name)}<div class="mdl">used in ${m.where.length} product${m.where.length>1?'s':''} · MOQ ${nf.format(m.moq)}</div></td><td class="l">${esc(m.supName)}<div class="mdl">lead time ${m.lt} wks</div></td>${td(n0(m.onHand))}${td(n0(m.openQty))}${td(n0(m.ss))}${td(n0(m.dem))}${td(m.cov>=400?'> 365':n0(m.cov))}${td(m.orderBy?dfmt(m.orderBy):'—')}<td class="c">${pill(ST[m.status][0],ST[m.status][1])}</td><td class="num">${m.qty?n0(m.qty)+`<div class="mdl">${usd(m.value)}</div>`:'—'}</td><td class="c">${m.qty?`<button type="button" class="btn-sm" data-cpo="${esc(m.id)}">Create PO</button>`:''}</td></tr>`).join('')||'<tr><td colspan="11" class="empty l">No parts in this view.</td></tr>';
+  $('mrpBody').innerHTML=rows.map(m=>`<tr class="${m.status==='now'||m.status==='late'?'hl':''}"><td class="l" title="Used in ${esc(m.where.join(', '))}"><b>${esc(m.id)}</b> ${esc(m.name)}<div class="mdl">used in ${m.where.length} product${m.where.length>1?'s':''} · MOQ ${nf.format(m.moq)}</div></td><td class="l">${esc(m.supName)}<div class="mdl">lead time ${m.lt} wks</div></td>${td(n0(m.onHand))}${td(n0(m.openQty))}${td(n0(m.ss))}${td(n0(m.dem))}${td(m.cov>=400?'> 365':n0(m.cov))}${td(m.orderBy?dfmt(m.orderBy):'—')}<td class="c">${pill(ST[m.status][0],ST[m.status][1])}</td><td class="num">${m.qty?n0(m.qty)+`<div class="mdl">${usd(m.value)}</div>`:'—'}</td></tr>`).join('')||'<tr><td colspan="10" class="empty l">No parts in this view.</td></tr>';
   const fm=R.fut.slice(0,C.mrp[0].req.length);
   $('reqHead').innerHTML=`<tr><th class="l">Part</th><th class="l">Description</th>${fm.map(m=>`<th>${mLabel(m)}</th>`).join('')}<th>Total</th></tr>`;
   $('reqBody').innerHTML=C.mrp.map(m=>`<tr><td class="l">${esc(m.id)}</td><td class="l">${esc(m.name)}</td>${m.req.map(v=>td(n0(Math.round(v)))).join('')}${td(n0(Math.round(sum(m.req))))}</tr>`).join('');
@@ -1349,7 +1349,7 @@ function renderPo(){const C=PC;
   const sups=['All',...new Set(C.pos.map(p=>p.supName))];$('poSup').innerHTML=sups.map(s=>`<option${s===PUI.poSup?' selected':''}>${esc(s)}</option>`).join('');
   const rows=C.pos.filter(p=>(PUI.poF==='All'||(PUI.poF==='Late'?p.late>0:PUI.poF==='Not confirmed'?!p.conf:p.dueSoon))&&(PUI.poSup==='All'||p.supName===PUI.poSup)).sort((a,b)=>b.late-a.late||a.due-b.due);
   const lab={ok:'On track',warn:'Follow up',bad:'Line-down risk'};
-  $('poBody').innerHTML=rows.map(p=>`<tr class="${p.st==='bad'?'hl':''}"><td class="l">${esc(p.po)}${p.isNew?'<span class="newtag">NEW</span>':''}</td><td class="l"><b>${esc(p.part)}</b> ${esc(p.desc)}<div class="mdl">${esc(p.supName)}</div></td>${td(dfmt(p.pod))}${td(dfmt(p.due))}${td(n0(p.openQ))}${td(usd(p.value))}${td(p.late?String(p.late):'—')}<td class="c">${p.conf?pill('ok','Yes'):pill('warn','No')}</td>${td(p.covDays==null?'—':n0(p.covDays))}<td class="c">${pill(p.st,lab[p.st])}</td><td class="l" style="white-space:normal;min-width:240px">${esc(p.step)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty l">No purchase orders in this view.</td></tr>';
+  $('poBody').innerHTML=rows.map(p=>`<tr class="${p.st==='bad'?'hl':''}"><td class="l">${esc(p.po)}</td><td class="l"><b>${esc(p.part)}</b> ${esc(p.desc)}<div class="mdl">${esc(p.supName)}</div></td>${td(dfmt(p.pod))}${td(dfmt(p.due))}${td(n0(p.openQ))}${td(usd(p.value))}${td(p.late?String(p.late):'—')}<td class="c">${p.conf?pill('ok','Yes'):pill('warn','No')}</td>${td(p.covDays==null?'—':n0(p.covDays))}<td class="c">${pill(p.st,lab[p.st])}</td><td class="l" style="white-space:normal;min-width:240px">${esc(p.step)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty l">No purchase orders in this view.</td></tr>';
 }
 function renderSup(){const C=PC;
   $('supBody').innerHTML=C.sup.slice().sort((a,b)=>b.spend-a.spend).map(s=>`<tr data-sup="${s.id}" style="cursor:pointer"><td class="l"><b>${esc(s.name)}</b><div class="mdl">${esc(s.loc)}</div></td><td class="l">${esc(s.com)}</td>${td(kusd(s.spend))}<td class="num">${s.otd>=PSET.otdT?pct(s.otd):pill(s.otd>=PSET.otdT-.07?'warn':'bad',pct(s.otd))}</td><td class="num"><span class="trend ${s.otd3>=s.otd?'up':'dn'}">${s.otd3>=s.otd?'▲':'▼'}</span> ${pct(s.otd3)}</td><td class="num">${s.ppm<=PSET.ppmT?nf.format(Math.round(s.ppm)):pill(s.ppm<=PSET.ppmT*2?'warn':'bad',nf.format(Math.round(s.ppm)))}</td>${td(s.lt.toFixed(1))}${td(spct(s.ppvp))}${td(s.open+' / '+(s.lateN?`<b style="color:var(--bad)">${s.lateN}</b>`:'0'))}<td class="c">${s.sole?pill('warn','Sole source'):'Multi'}</td>${td(s.score)}<td class="c">${pill(s.rating==='A'?'ok':s.rating==='B'?'warn':'bad',s.rating==='A'?'A · Preferred':s.rating==='B'?'B · Approved':'C · Improve')}</td></tr>`).join('');
@@ -1368,11 +1368,7 @@ function drawPurch(){if(!PC||!PD.hasBom)return;const C=PC,labels=C.ms.map(mLabel
     const S=C.sup.find(s=>s.id===PUI.sup),roll=S.monthly.map((_,i)=>{const l=S.rec.filter(x=>x.i<=i&&x.i>i-3);return i<2||!l.length?null:l.filter(x=>x.delay<=0).length/l.length;}),mn=Math.min(.7,...roll.filter(v=>v!=null))-.05;
     lineChart($('supTrend'),{labels,series:[{values:roll,color:'var(--blue)',end:true},{values:labels.map(()=>PSET.otdT),color:'var(--red)',dash:true}],yMin:Math.floor(mn*20)/20,yMax:1,fmt:v=>pct(v,0),tipFmt:i=>`${labels[i]}<br>On-time, last 3 months <b>${pct(roll[i])}</b>`});}
 }
-function createPO(id){const m=PC.mrp.find(x=>x.id===id);if(!m||!m.qty)return;const S=SUPM.get(m.sup);
-  PD.open.push({po:String(PD.next++),part:m.id,sup:m.sup,pod:PC.today,due:PC.today+m.lt*7,qty:m.qty,recv:0,conf:false,price:m.price*(1+S.drift),isNew:true});
-  renderPurch();draw();showMsg(`PO ${PD.next-1} created: ${nf.format(m.qty)} × ${m.name} from ${S.name}, due ${dfmt(PC.today+m.lt*7)}. See Open POs.`,true);}
 $('mrpFilter').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;PUI.mrpF=b.dataset.mf;renderMrp();});
-$('mrpBody').addEventListener('click',e=>{const b=e.target.closest('[data-cpo]');if(b)createPO(b.dataset.cpo);});
 $('poFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;PUI.poF=b.dataset.pf;renderPo();});
 $('poSup').addEventListener('change',e=>{PUI.poSup=e.target.value;renderPo();});
 $('supSel').addEventListener('change',e=>{PUI.sup=e.target.value;renderSup();drawPurch();});
