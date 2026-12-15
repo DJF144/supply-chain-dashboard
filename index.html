@@ -420,6 +420,7 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
     </div>
     <section class="panel" aria-labelledby="rcH">
       <h2 id="rcH">Recent receipts</h2>
+      <p class="note" id="rcNote"></p>
       <div class="tbl compact"><table><thead><tr><th style="text-align:left">PO</th><th style="text-align:left">Part</th><th>Confirmed date</th><th>Received</th><th>Days late</th><th>Qty</th><th>Rejected</th><th>Price paid</th><th>Standard price</th></tr></thead><tbody id="rcBody"></tbody></table></div>
     </section>
   </div>
@@ -1391,6 +1392,8 @@ function renderSup(){const C=PC,rated=k=>C.sup.filter(s=>s.rating===k).length,wl
   $('supStats').innerHTML=`<div><b>${pct(S.otd)}</b><span>On-time 12 mo</span></div><div><b>${nf.format(Math.round(S.ppm))}</b><span>PPM</span></div><div><b>${S.lt.toFixed(1)} wks</b><span>Actual lead time</span></div><div><b>${spct(S.ppvp)}</b><span>PPV</span></div>`;
   $('rcBody').innerHTML=S.rec.slice().sort((a,b)=>b.recd-a.recd).slice(0,10).map(x=>`<tr class="${x.delay>0?'hl':''}"><td class="l">${x.po}</td><td class="l">${esc(x.part)}</td>${td(dfmt(x.prom))}${td(dfmt(x.recd))}${td(x.delay>0?String(x.delay):'—')}${td(n0(x.qty))}${td(x.rej?n0(x.rej):'—')}${td(usd2(x.price))}${td(usd2(x.std))}</tr>`).join('');
   $('rcH').textContent='Recent receipts · '+S.name;
+  {const last=S.rec.slice().sort((a,b)=>b.recd-a.recd).slice(0,10),fd=d=>new Date(d*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+   $('rcNote').textContent=last.length?`Last ${last.length} deliveries · ${fd(last[last.length-1].recd)} – ${fd(last[0].recd)} · the KPIs above use all receipts from the last 12 months`:'No deliveries in the last 12 months';}
   const w=v=>Math.max(0,Math.min(1,(v-.5)/.5))*100;
   $('supChart').innerHTML=C.sup.slice().sort((a,b)=>b.spend-a.spend).map(s=>`<div class="r"><span>${esc(s.name)}</span><span class="t"><i class="${s.otd>=PSET.otdT?'':s.otd>=PSET.otdT-.07?'mid':'lo'}" style="width:${w(s.otd).toFixed(1)}%"></i><b style="left:${w(PSET.otdT).toFixed(1)}%"></b></span><span class="v">${pct(s.otd)}</span></div>`).join('');
 }
