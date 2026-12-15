@@ -400,7 +400,7 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
   <div id="pg-sup" class="page" role="tabpanel" aria-labelledby="tab-sup" hidden>
     <section class="panel" aria-labelledby="scH">
       <h2 id="scH">Top supplier scorecard</h2>
-      <p class="note">Top suppliers by spend, one main supplier per commodity group · last 12 months of receipts · score = 50% on-time delivery + 30% quality + 20% price</p>
+      <p class="note">Top 20 suppliers by direct material spend · last 12 months of receipts · score = 50% on-time delivery + 30% quality + 20% price</p>
       <div class="stats" id="supSum"></div>
       <div class="tbl"><table><thead><tr><th class="l">Supplier</th><th class="l">Commodity group</th><th>Spend</th><th>On-time delivery</th><th>Last 3 months</th><th>Quality (PPM)</th><th>Lead time (wks)</th><th>PPV</th><th>Open / late POs</th><th class="c">Source</th><th>Score</th><th class="c">Rating</th></tr></thead><tbody id="supBody"></tbody></table></div>
     </section>
@@ -1222,7 +1222,16 @@ const SUPP=[
  {id:'S11',name:'Cascade Fluid Systems',loc:'Portland, OR',com:'Pumps & fluidics',otd:.93,trend:.02,ppm:480,drift:.012,note:'Motor price increase'},
  {id:'S08',name:'Clearwater Lab Chemicals',loc:'Houston, TX',com:'Chemicals & reagents',otd:.98,trend:.01,ppm:110,drift:-.005,note:'Stable'},
  {id:'S09',name:'Westpack Packaging',loc:'Riverside, CA',com:'Packaging',otd:.99,trend:0,ppm:60,drift:-.04,note:'Re-sourced cartons'},
- {id:'S10',name:'Basin Fastener Supply',loc:'Las Vegas, NV',com:'C-parts (Kanban)',otd:.995,trend:0,ppm:30,drift:0,note:'Kanban, fixed prices'}];
+ {id:'S10',name:'Basin Fastener Supply',loc:'Las Vegas, NV',com:'C-parts (Kanban)',otd:.995,trend:0,ppm:30,drift:0,note:'Kanban, fixed prices'},
+ {id:'S12',name:'Keystone Connector Corp.',loc:'Waterbury, CT',com:'Connectors',otd:.95,trend:.01,ppm:240,drift:.01,note:'Copper surcharge'},
+ {id:'S13',name:'Northstar Label Co.',loc:'Minneapolis, MN',com:'Labels & printing',otd:.97,trend:0,ppm:120,drift:-.01,note:'Consolidated label formats'},
+ {id:'S14',name:'Ironwood Stamping',loc:'Elkhart, IN',com:'Stamped & spring parts',otd:.86,trend:-.03,ppm:950,drift:.025,note:'Steel price increase'},
+ {id:'S15',name:'Apex Power Modules',loc:'Richardson, TX',com:'Power supplies',otd:.94,trend:.02,ppm:310,drift:-.008,note:'Annual price agreement'},
+ {id:'S16',name:'Clearview Optics',loc:'Rochester, NY',com:'Glass & optics',otd:.95,trend:.01,ppm:280,drift:.004,note:'Second source for lenses'},
+ {id:'S17',name:'Granite Chemical Supply',loc:'Baton Rouge, LA',com:'Chemicals & reagents',otd:.91,trend:-.01,ppm:260,drift:.018,note:'Freight surcharge'},
+ {id:'S18',name:'Ridgeway Tubing & Fittings',loc:'Salt Lake City, UT',com:'Pumps & fluidics',otd:.96,trend:0,ppm:200,drift:-.005,note:'Stable'},
+ {id:'S19',name:'Lakeside Foam & Inserts',loc:'Ontario, CA',com:'Packaging',otd:.98,trend:0,ppm:70,drift:-.02,note:'Material change to recycled foam'},
+ {id:'S20',name:'Copperline Wire & Cable',loc:'El Paso, TX',com:'Cables & harnesses',otd:.93,trend:.03,ppm:420,drift:.012,note:'Copper surcharge'}];
 const SUPM=new Map(SUPP.map(s=>[s.id,s]));
 // purchased parts with bill of materials (finished SKU -> quantity per unit)
 const PARTS=[
@@ -1248,6 +1257,15 @@ const PARTS=[
  {id:'P-8002',name:'Phosphate reagent set (startup)',sup:'S08',price:64,lt:4,moq:20,bom:per(['AN-PO4'])},
  {id:'P-9001',name:'Shipping carton set',sup:'S09',price:2.1,lt:2,moq:2000,bom:per(P_ALL)},
  {id:'P-9002',name:'HDPE bottle 1 L with cap',sup:'S09',price:.72,lt:3,moq:5000,bom:{'BF-07':1,'CK-20':2}},
+ {id:'P-4101',name:'M12 sensor connector, 8-pin',sup:'S12',price:4.6,lt:6,moq:500,bom:{...per(P_SENS),...per(P_TX,2),'AN-PO4':2}},
+ {id:'P-9003',name:'Rating plate & label set',sup:'S13',price:.42,lt:2,moq:2000,bom:per(P_ALL)},
+ {id:'P-2101',name:'Contact spring set',sup:'S14',price:.85,lt:5,moq:2000,bom:{...per(P_SENS),...per(P_TX,2)}},
+ {id:'P-4201',name:'Power supply module 24 V',sup:'S15',price:27.5,lt:10,moq:100,bom:{...per(P_TX),'AN-PO4':1}},
+ {id:'P-3004',name:'Optical lens, glass',sup:'S16',price:6.8,lt:8,moq:200,bom:per(['DO-300','TU-400','NO-600'])},
+ {id:'P-8003',name:'KCl electrolyte 3 mol/L, 100 mL',sup:'S17',price:1.9,lt:3,moq:500,bom:{'PH-200':1,'CL-500':1,'CK-20':1}},
+ {id:'P-7102',name:'Tubing & fitting kit',sup:'S18',price:64,lt:6,moq:20,bom:{'AN-PO4':1}},
+ {id:'P-9004',name:'Foam insert set',sup:'S19',price:.95,lt:3,moq:1000,bom:{...per(P_SENS),...per(P_TX),'AS-10':1}},
+ {id:'P-6002',name:'Power cable 2 m',sup:'S20',price:5.4,lt:5,moq:300,bom:{...per(P_TX),'AN-PO4':1}},
  {id:'P-9101',name:'Screw kit M4, stainless',sup:'S10',price:.62,lt:1,moq:500,bom:{...per(P_TX),'AS-10':1,'AN-PO4':2}}];
 const PUI={mrpF:'All',poF:'All',poSup:'All',sup:'S03',wu:new Set(),coms:new Set()};
 try{const v=JSON.parse(localStorage.getItem('scd-coms')||'[]');if(Array.isArray(v))v.forEach(c=>PUI.coms.add(c));}catch(e){}
@@ -1385,7 +1403,7 @@ function renderPo(){const C=PC;
   $('poBody').innerHTML=rows.map(p=>`<tr class="${p.st==='bad'?'hl':''}"><td class="l">${esc(p.po)}</td><td class="l"><b>${esc(p.part)}</b> ${esc(p.desc)}<div class="mdl">${esc(p.supName)}</div></td>${td(dfmt(p.pod))}${td(dfmt(p.due))}${td(n0(p.openQ))}${td(usd(p.value))}${td(p.late?String(p.late):'—')}<td class="c">${p.conf?pill('ok','Yes'):pill('warn','No')}</td>${td(p.covDays==null?'—':n0(p.covDays))}<td class="c">${pill(p.st,lab[p.st])}</td><td class="l" style="white-space:normal;min-width:190px">${esc(p.step)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty l">No purchase orders in this view.</td></tr>';
 }
 function renderSup(){const C=PC,rated=k=>C.sup.filter(s=>s.rating===k).length,wlt=C.sup.reduce((a,s)=>a+s.lt*s.spend,0)/C.tot.spend;
-  $('supSum').innerHTML=`<div><b>${C.sup.length}</b><span>Top suppliers</span></div><div><b>${rated('A')} / ${rated('B')} / ${rated('C')}</b><span>Rated A / B / C</span></div><div><b>${C.sup.filter(s=>s.sole).length}</b><span>Sole-source suppliers</span></div><div><b>${wlt.toFixed(1)} wks</b><span>Avg lead time (spend-weighted)</span></div><div><b>${C.sup.filter(s=>/, (CA|AZ|NV|TX)$/.test(s.loc)).length} / ${C.sup.length}</b><span>US-based (top suppliers)</span></div>`;
+  $('supSum').innerHTML=`<div><b>${C.sup.length}</b><span>Top suppliers</span></div><div><b>${rated('A')} / ${rated('B')} / ${rated('C')}</b><span>Rated A / B / C</span></div><div><b>${C.sup.filter(s=>s.sole).length}</b><span>Sole-source suppliers</span></div><div><b>${wlt.toFixed(1)} wks</b><span>Avg lead time (spend-weighted)</span></div><div><b>${C.sup.filter(s=>!/, (DE|MX)$/.test(s.loc)).length} / ${C.sup.length}</b><span>US-based suppliers</span></div>`;
   $('supBody').innerHTML=C.sup.slice().sort((a,b)=>b.spend-a.spend).map(s=>`<tr data-sup="${s.id}" style="cursor:pointer"><td class="l"><b>${esc(s.name)}</b><div class="mdl">${esc(s.loc)}</div></td><td class="l">${esc(s.com)}</td>${td(kusd(s.spend))}<td class="num">${s.otd>=PSET.otdT?pct(s.otd):pill(s.otd>=PSET.otdT-.07?'warn':'bad',pct(s.otd))}</td><td class="num"><span class="trend ${s.otd3>=s.otd?'up':'dn'}">${s.otd3>=s.otd?'▲':'▼'}</span> ${pct(s.otd3)}</td><td class="num">${s.ppm<=PSET.ppmT?nf.format(Math.round(s.ppm)):pill(s.ppm<=PSET.ppmT*2?'warn':'bad',nf.format(Math.round(s.ppm)))}</td>${td(s.lt.toFixed(1))}${td(spct(s.ppvp))}${td(s.open+' / '+(s.lateN?`<b style="color:var(--bad)">${s.lateN}</b>`:'0'))}<td class="c">${s.sole?pill('warn','Sole source'):'Multi'}</td>${td(s.score)}<td class="c">${pill(s.rating==='A'?'ok':s.rating==='B'?'warn':'bad',s.rating==='A'?'A · Preferred':s.rating==='B'?'B · Approved':'C · Improve')}</td></tr>`).join('');
   if(!C.sup.find(s=>s.id===PUI.sup))PUI.sup=C.sup[0].id;
   $('supSel').innerHTML=C.sup.map(s=>`<option value="${s.id}"${s.id===PUI.sup?' selected':''}>${esc(s.name)}</option>`).join('');
