@@ -318,6 +318,8 @@ tr.kov td{background:rgba(0,158,224,.07)}
 .ksel-in{padding:1px 4px;font-size:12px;min-width:46px;height:24px}
 .kr{width:20px;height:20px;line-height:20px;font-size:11.5px}
 #krDetail p{font-size:13px;line-height:1.4}
+g.kb{cursor:grab;outline:none}g.kb:active{cursor:grabbing}g.kb:focus-visible .kc{stroke:var(--blue);stroke-width:3}
+.ktbl tbody td.l:first-child{color:var(--muted);width:42%;font-size:12px}
 
 </style></head><body>
 <header class="band">
@@ -474,20 +476,16 @@ tr.kov td{background:rgba(0,158,224,.07)}
   <!-- P6 Strategy: Kraljic matrix -->
   <div id="pg-str" class="page" role="tabpanel" aria-labelledby="tab-str" hidden>
     <section class="panel" aria-labelledby="kcH">
-      <div class="cbhead" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between">
         <h2 id="kcH" style="margin:0">Kraljic matrix</h2>
         <div class="filters" id="krLevel" role="group" aria-label="Level" style="margin:0"></div>
       </div>
-      <p class="note" id="krNote" style="margin-top:6px"></p>
-      <details class="kw" id="krW"><summary>Adjust risk weights and thresholds</summary>
-        <div class="kwgrid" id="krWeights"></div>
-        <div class="bar" style="margin:10px 0 0"><button type="button" class="btn btn-outline" id="krReset">Reset weights</button><button type="button" class="btn btn-outline" id="krClearAll">Clear all manual ratings</button><span class="help" style="margin:0">Weights are relative: 0 = ignore a criterion. Manual ratings are saved in this browser.</span></div>
-      </details>
+      <p class="note" id="krNote" style="margin:6px 0 0"></p>
     </section>
     <div class="grid2">
       <section class="panel" aria-labelledby="krH">
-        <h2 id="krH">Profit impact vs. supply risk</h2>
-        <p class="note">Click a bubble to see and change its risk ratings · bubble size = spend · ✎ = manual rating</p>
+        <div class="khrow" style="margin:0 0 4px"><h2 id="krH" style="margin:0">Drag to place</h2><button type="button" class="btn btn-outline btn-xs" id="krResetAll">Reset all positions</button></div>
+        <p class="note">Start positions are suggested from data · drag a bubble to where you judge it · small dot = data suggestion · bubble size = spend</p>
         <div class="chart" id="krChart"></div>
       </section>
       <section class="panel" aria-labelledby="kdH">
@@ -500,8 +498,13 @@ tr.kov td{background:rgba(0,158,224,.07)}
       <div class="tbl"><table><thead id="krHead"></thead><tbody id="krBody"></tbody></table></div>
     </section>
     <section class="panel" aria-labelledby="krSH">
-      <h2 id="krSH">How the supply risk score works</h2>
-      <ul class="issues" id="krRules"></ul>
+      <h2 id="krSH">How it works</h2>
+      <ul class="issues">
+        <li><b>Kraljic (1983)</b> places purchases by <b>profit impact</b> (volume purchased, share of total purchase cost, impact on product quality or business growth) and <b>supply risk</b> (availability, number of suppliers, competitive demand, make-or-buy and substitution possibilities, storage risk). He gives no scoring formula: placement is a judgment.</li>
+        <li><b>Suggested position:</b> profit impact from spend (log scale, middle line ≈ $400k) plus an estimate of impact on product quality; supply risk from number of suppliers, substitution difficulty, lead time, delivery performance and country. It is only a starting point.</li>
+        <li><b>Your position:</b> drag a bubble (or select it and use the arrow keys). Positions are saved in this browser. Reset one item in the detail panel or all with “Reset all positions”.</li>
+        <li>Source: Kraljic, P. (1983). Purchasing must become supply management. <i>Harvard Business Review</i>, 61(5), 109–117.</li>
+      </ul>
     </section>
   </div>
 
@@ -1506,21 +1509,26 @@ $('comChips').addEventListener('click',e=>{const b=e.target.closest('[data-com]'
   if(c==='__all')PUI.coms.clear();else PUI.coms.has(c)?PUI.coms.delete(c):PUI.coms.add(c);
   try{localStorage.setItem('scd-coms',JSON.stringify([...PUI.coms]));}catch(e){}
   PUI.poSup='All';renderPurch();draw();});
-// ---------- Kraljic matrix ----------
-const COMPLEX={'Electronics (PCBA)':20,'Glass & optics':20,'Pumps & fluidics':15,'Machined metal parts':10,'Metal housings (die-cast)':10,'Plastics (injection molding)':10,'Power supplies':10,'Cables & harnesses':5,'Connectors':5,'Stamped & spring parts':5,'Chemicals & reagents':5,'Seals & elastomers':3};
-const SWITCH={'Electronics (PCBA)':5,'Glass & optics':5,'Pumps & fluidics':4,'Plastics (injection molding)':4,'Metal housings (die-cast)':4,'Machined metal parts':3,'Power supplies':3,'Connectors':3,'Stamped & spring parts':3,'Cables & harnesses':2,'Chemicals & reagents':2,'Seals & elastomers':2};
-const KF=[{k:'alt',n:'Supplier alternatives',w:20,src:'data',d:'sole source 5 · one supplier 4 · two 2 · three or more 1'},
-  {k:'sw',n:'Switching cost & time',w:20,src:'estimate',d:'tooling, requalification, approvals: estimate by commodity group'},
-  {k:'lt',n:'Lead time',w:15,src:'data',d:'12+ wks 5 · 9+ wks 4 · 6+ wks 3 · 3+ wks 2 · shorter 1'},
-  {k:'del',n:'Delivery performance',w:15,src:'data',d:'on target 1 · up to 5 pts below 3 · more 5 · falling trend +1'},
-  {k:'qual',n:'Quality',w:10,src:'data',d:'≤ half the PPM target 1 · ≤ target 2 · ≤ 1.5× 3 · ≤ 2× 4 · higher 5'},
-  {k:'ctry',n:'Country & tariff risk',w:10,src:'data',d:'US 1 · Mexico 2 · Europe 4 · Asia 5'},
-  {k:'cx',n:'Technical complexity',w:5,src:'estimate',d:'catalog part 1 to custom, engineered part 5'},
-  {k:'fin',n:'Supplier financial health',w:5,src:'manual',d:'no data: default 2, enter from credit reports or supplier reviews'}];
-const KDEF={w:Object.fromEntries(KF.map(f=>[f.k,1])),xs:.05,ys:45};
-const KS={level:'com',w:{...KDEF.w},xs:KDEF.xs,ys:KDEF.ys,sel:null,ov:{},note:{}};
-try{const v=JSON.parse(localStorage.getItem('scd-kraljic')||'{}');if(v.ov)KS.ov=v.ov;if(v.note)KS.note=v.note;}catch(e){}
-const kSave=()=>{try{localStorage.setItem('scd-kraljic',JSON.stringify({ov:KS.ov,note:KS.note}));}catch(e){}};
+// ---------- Kraljic matrix (drag-and-drop judgment, Kraljic 1983 factors) ----------
+const KXC={ // per commodity group: substitution (1-5), quality impact (0-1), competitive demand, storage risk
+ 'Electronics (PCBA)':[5,1,'High: chips compete with automotive and industrial demand','Moisture-sensitive parts, obsolescence'],
+ 'Glass & optics':[5,1,'Medium: few specialist glass makers','Fragile, low'],
+ 'Pumps & fluidics':[4,.5,'Low','Low'],
+ 'Plastics (injection molding)':[4,.5,'Low','Low'],
+ 'Metal housings (die-cast)':[4,.4,'Medium: aluminum demand','Low'],
+ 'Machined metal parts':[3,.6,'Medium: stainless steel demand','Low'],
+ 'Power supplies':[3,.6,'Medium: electronic components','Low'],
+ 'Connectors':[3,.5,'Medium','Low'],
+ 'Stamped & spring parts':[3,.4,'Low','Low'],
+ 'Cables & harnesses':[2,.4,'Medium: copper demand','Low'],
+ 'Chemicals & reagents':[2,.5,'Low','Limited shelf life, hazardous storage'],
+ 'Seals & elastomers':[2,.8,'Low','Shelf life of elastomers'],
+ 'Packaging':[1,.1,'Low','Bulky'],
+ 'Labels & printing':[1,.1,'Low','Low'],
+ 'C-parts (Kanban)':[1,.1,'Low','Low']};
+const KS={level:'com',sel:null,pos:{}};
+try{const v=JSON.parse(localStorage.getItem('scd-kraljic2')||'{}');if(v.pos)KS.pos=v.pos;}catch(e){}
+const kSave=()=>{try{localStorage.setItem('scd-kraljic2',JSON.stringify({pos:KS.pos}));}catch(e){}};
 const KQ={com:{str:['Strategic','bad','Partnership: long-term agreement, shared forecasts, joint cost and quality projects; qualify a second source.'],
     lev:['Leverage','ok','Use buying power: bundle volume, run RFQs, negotiate price, terms and MOQ.'],
     bot:['Bottleneck','warn','Secure supply: safety stock or a stocking agreement, longer forecast visibility, develop a backup supplier.'],
@@ -1529,95 +1537,103 @@ const KQ={com:{str:['Strategic','bad','Partnership: long-term agreement, shared 
     lev:['Leverage','ok','Leverage: competitive bidding, consolidate volume, negotiate price and terms.'],
     bot:['Bottleneck','warn','Secure: safety stock or stocking agreement, keep forecasts shared, qualify a backup.'],
     non:['Non-critical','','Simplify: catalog or Kanban ordering; consider consolidating with another supplier.']}};
-let KR=null;
-function kCrit(ss,com){const c={};
-  const n=new Set(PD.parts.filter(p=>SUPM.get(p.sup).com===com).map(p=>p.sup)).size,sole=ss.some(s=>s.sole);
-  c.alt=sole?[5,'sole-source part']:n===1?[4,'one supplier in group']:n===2?[2,'two suppliers in group']:[1,`${n} suppliers in group`];
-  const sw=SWITCH[com]||1;c.sw=[sw,sw>=4?'custom tooling or requalification needed':sw===3?'some requalification':'easy to switch'];
-  const sp=ss.reduce((a,s)=>a+s.spend,0),lt=ss.reduce((a,s)=>a+s.lt*s.spend,0)/(sp||1);c.lt=[lt>=12?5:lt>=9?4:lt>=6?3:lt>=3?2:1,`${lt.toFixed(1)} wks`];
-  const mo=Math.min(...ss.map(s=>s.otd)),tr=ss.some(s=>s.otd3<s.otd-.05);c.del=[Math.min(5,(mo>=PSET.otdT?1:mo>=PSET.otdT-.05?3:5)+(tr?1:0)),`on-time ${pct(mo,0)}${tr?', falling':''}`];
-  const mp=Math.max(...ss.map(s=>s.ppm)),T=PSET.ppmT;c.qual=[mp<=T/2?1:mp<=T?2:mp<=1.5*T?3:mp<=2*T?4:5,`${nf.format(Math.round(mp))} PPM`];
-  const de=ss.some(s=>/, DE$/.test(s.loc)),mx=ss.some(s=>/, MX$/.test(s.loc));c.ctry=de?[4,'Germany']:mx?[2,'Mexico (USMCA)']:[1,'United States'];
-  const cx=COMPLEX[com]||0;c.cx=[cx>=20?5:cx>=15?4:cx>=10?3:cx>=3?2:1,cx>=15?'custom, engineered parts':cx>=10?'drawing parts':'standard parts'];
-  c.fin=[2,'no data'];return c;}
-function kScore(id,c){const ov=KS.ov[id]||{};let sw=0,sr=0,sd=0;
-  for(const f of KF){const w=f.w*KS.w[f.k];if(!w)continue;sw+=w;sr+=w*(ov[f.k]||c[f.k][0]);sd+=w*c[f.k][0];}
-  const s=v=>sw?Math.round((v/sw-1)/4*100):0;return {r:s(sr),rd:s(sd),nov:Object.keys(ov).length};}
+let KR=null,KDRAW=null;
+const kq=(r,i)=>i>=50?(r>=50?'str':'lev'):(r>=50?'bot':'non');
+const kclamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+function kSuggest(ss,com,spend){const n=new Set(PD.parts.filter(p=>SUPM.get(p.sup).com===com).map(p=>p.sup)).size,X=KXC[com]||[2,.3,'',''];
+  const alt=ss.some(s=>s.sole)?5:n===1?4:n===2?2:1,sp=ss.reduce((a,s)=>a+s.spend,0),lt=ss.reduce((a,s)=>a+s.lt*s.spend,0)/(sp||1);
+  const ltr=lt>=12?5:lt>=9?4:lt>=6?3:lt>=3?2:1,mo=Math.min(...ss.map(s=>s.otd)),del=mo>=PSET.otdT?1:mo>=PSET.otdT-.05?3:5;
+  const ctry=ss.some(s=>/, DE$/.test(s.loc))?4:ss.some(s=>/, MX$/.test(s.loc))?2:1;
+  const avg=(alt*30+X[0]*25+ltr*20+del*15+ctry*10)/100,risk=kclamp((avg-1)/4*100);
+  const sv=kclamp((Math.log10(Math.max(spend,2e4))-Math.log10(2e4))/(Math.log10(8e6)-Math.log10(2e4))*100),imp=kclamp(sv*.75+X[1]*25);
+  return {risk,imp,n,lt,mo,X,alt};}
 function kraljic(){const keepC=PUI.coms;PUI.coms=new Set();const C=purchCalc();PUI.coms=keepC;const tot=C.tot.spend;
-  const items=KS.level==='com'?C.coms.map(c=>{const ss=C.sup.filter(s=>s.com===c.com);return {id:'c:'+c.com,name:c.com,com:c.com,spend:c.spend,ss};})
+  const used=com=>{const s=new Set();PD.parts.filter(p=>SUPM.get(p.sup).com===com).forEach(p=>Object.keys(p.bom).forEach(k=>s.add(k)));return s.size;};
+  const items=KS.level==='com'?C.coms.map(c=>({id:'c:'+c.com,name:c.com,com:c.com,spend:c.spend,ss:C.sup.filter(s=>s.com===c.com)}))
     :C.sup.map(s=>({id:'s:'+s.id,name:s.name,com:s.com,spend:s.spend,ss:[s],sup:s}));
-  return items.map(it=>{const c=kCrit(it.ss,it.com),{r,rd,nov}=kScore(it.id,c),share=it.spend/tot,q=share>=KS.xs?(r>=KS.ys?'str':'lev'):(r>=KS.ys?'bot':'non');
-    const s=it.sup;let perf='';if(s){if(s.rating==='C'||s.otd<PSET.otdT-.05||s.ppm>2*PSET.ppmT)perf='Develop: improvement plan with monthly review of on-time delivery and PPM.';
-      else if(s.otd3<s.otd-.05)perf='Watch: on-time delivery is falling; ask for the root cause and a recovery plan.';}
-    return {...it,c,r,rd,nov,share,q,perf};}).sort((a,b)=>b.spend-a.spend);}
+  return items.map(it=>{const sg=kSuggest(it.ss,it.com,it.spend),own=KS.pos[it.id],r=own?own.r:sg.risk,i=own?own.i:sg.imp,s=it.sup;
+    let perf='';if(s){if(s.rating==='C'||s.otd<PSET.otdT-.05||s.ppm>2*PSET.ppmT)perf='Develop: improvement plan with monthly review of on-time delivery and PPM.';else if(s.otd3<s.otd-.05)perf='Watch: on-time delivery is falling; ask for the root cause and a recovery plan.';}
+    return {...it,sg,r,i,moved:!!own,share:it.spend/tot,q:kq(r,i),prods:used(it.com),perf};}).sort((a,b)=>b.spend-a.spend);}
+const kPill=g=>{const Q=KQ[KS.level][g.q];return Q[1]?pill(Q[1],Q[0]):`<span class="pill" style="background:var(--soft);color:var(--muted)">${Q[0]}</span>`;};
 function renderStrategy(){KR=kraljic();const lv=KS.level,sel=g=>!PUI.coms.size||PUI.coms.has(g.com);
   chips($('krLevel'),['com','sup'],lv,'kl',v=>v==='com'?'Commodity groups':'Suppliers');
-  $('krNote').textContent=lv==='com'?'Which strategy fits each commodity group. Profit impact = spend, last 12 months · supply risk = score from 0 to 100.':'Each supplier placed by spend with that supplier and its supply risk, including delivery and quality performance.';
+  $('krNote').textContent=lv==='com'?'Which strategy fits each commodity group. Profit impact is vertical, supply risk horizontal (Kraljic 1983).':'Each supplier placed by its profit impact and supply risk, with delivery and quality performance as extra input.';
   $('krTH').textContent=lv==='com'?'Strategy by commodity group':'Supplier evaluation';
-  if(KS.rebuild||!$('krWeights').children.length){KS.rebuild=false;$('krWeights').innerHTML=KF.map(f=>`<label class="kwrow"><span>${f.n}</span><input type="range" min="0" max="40" step="5" value="${Math.round(f.w*KS.w[f.k])}" data-kw="${f.k}" aria-label="${f.n} weight"><output>${Math.round(f.w*KS.w[f.k])}</output></label>`).join('')+
-    `<label class="kwrow"><span>High spend from</span><input type="range" min=".01" max=".15" step=".01" value="${KS.xs}" data-kx="1" aria-label="High spend threshold"><output>${pct(KS.xs,0)}</output></label><label class="kwrow"><span>High risk from</span><input type="range" min="20" max="80" step="5" value="${KS.ys}" data-ky="1" aria-label="High risk threshold"><output>${KS.ys}</output></label>`;}
-  const tw=KF.reduce((a,f)=>a+f.w*KS.w[f.k],0)||1;
-  $('krRules').innerHTML=`<li>Each criterion is rated <b>1</b> (low risk) to <b>5</b> (high risk). The dashboard <b>suggests</b> a rating from data or an estimate; you can <b>enter your own</b> rating per criterion in the detail panel, with a reason.</li><li><b>Supply risk</b> = (weighted average rating − 1) ÷ 4 × 100, so all 1s = 0 and all 5s = 100.</li>`+KF.map(f=>`<li><b>${f.n}</b> · weight ${Math.round(f.w*KS.w[f.k]/tw*100)}% · ${f.src==='data'?'from data':f.src==='estimate'?'estimate':'manual input'}: ${f.d}</li>`).join('')+`<li>High spend = ${pct(KS.xs,0)} of spend or more · high risk = score ${KS.ys} or more</li>`;
-  const qp=g=>{const Q=KQ[lv][g.q];return Q[1]?pill(Q[1],Q[0]):`<span class="pill" style="background:var(--soft);color:var(--muted)">${Q[0]}</span>`;};
-  if(lv==='com'){$('krHead').innerHTML='<tr><th class="l">Commodity group</th><th>Spend</th><th>Share</th><th>Suppliers</th><th>Supply risk</th><th class="l">High-risk criteria (4–5)</th><th class="c">Quadrant</th><th class="l">Suggested strategy</th></tr>';
-    $('krBody').innerHTML=KR.map(g=>`<tr data-ksel="${esc(g.id)}" class="${KS.sel===g.id?'ksel':''}" style="cursor:pointer;${sel(g)?'':'opacity:.45'}"><td class="l"><b>${esc(g.name)}</b><div class="mdl">${esc(g.ss.map(s=>s.name).join(', '))}</div></td>${td(kusd(g.spend))}${td(pct(g.share,0))}${td(g.ss.length)}${kRiskTd(g)}<td class="l" style="white-space:normal;min-width:150px;color:var(--muted)">${esc(KF.filter(f=>(KS.ov[g.id]?.[f.k]||g.c[f.k][0])>=4).map(f=>f.n.toLowerCase()+': '+g.c[f.k][1]).join(' · ')||'no high-risk criteria')}</td><td class="c">${qp(g)}</td><td class="l" style="white-space:normal;min-width:200px">${esc(KQ.com[g.q][2])}</td></tr>`).join('');}
-  else{$('krHead').innerHTML='<tr><th class="l">Supplier</th><th>Spend</th><th>Share</th><th>On-time</th><th>PPM</th><th>Rating</th><th>Supply risk</th><th class="c">Quadrant</th><th class="l">Suggested action</th></tr>';
-    $('krBody').innerHTML=KR.map(g=>{const s=g.sup;return `<tr data-ksel="${esc(g.id)}" class="${KS.sel===g.id?'ksel':''}" style="cursor:pointer;${sel(g)?'':'opacity:.45'}"><td class="l"><b>${esc(g.name)}</b><div class="mdl">${esc(g.com)}</div></td>${td(kusd(g.spend))}${td(pct(g.share,0))}${td(pct(s.otd,0))}${td(nf.format(Math.round(s.ppm)))}<td class="num">${pill(s.rating==='A'?'ok':s.rating==='B'?'warn':'bad',s.rating)}</td>${kRiskTd(g)}<td class="c">${qp(g)}</td><td class="l" style="white-space:normal;min-width:220px">${g.perf?`<b>${esc(g.perf)}</b><br>`:''}${esc(KQ.sup[g.q][2])}</td></tr>`;}).join('');}
+  const pos=g=>`${g.i} / ${g.r}${g.moved?`<div class="mdl">✎ moved · data ${g.sg.imp} / ${g.sg.risk}</div>`:''}`;
+  $('krHead').innerHTML=`<tr><th class="l">${lv==='com'?'Commodity group':'Supplier'}</th><th>Spend</th><th>Share</th>${lv==='com'?'<th>Suppliers</th>':'<th>On-time</th><th>PPM</th>'}<th>Impact / risk</th><th class="c">Quadrant</th><th class="l">${lv==='com'?'Suggested strategy':'Suggested action'}</th></tr>`;
+  $('krBody').innerHTML=KR.map(g=>`<tr data-ksel="${esc(g.id)}" class="${KS.sel===g.id?'ksel':''}" style="cursor:pointer;${sel(g)?'':'opacity:.45'}"><td class="l"><b>${esc(g.name)}</b><div class="mdl">${esc(lv==='com'?g.ss.map(s=>s.name).join(', '):g.com)}</div></td>${td(kusd(g.spend))}${td(pct(g.share,0))}${lv==='com'?td(g.ss.length):td(pct(g.sup.otd,0))+td(nf.format(Math.round(g.sup.ppm)))}<td class="num">${pos(g)}</td><td class="c">${kPill(g)}</td><td class="l" style="white-space:normal;min-width:220px">${g.perf?`<b>${esc(g.perf)}</b><br>`:''}${esc(KQ[lv][g.q][2])}</td></tr>`).join('');
   if(!KR.find(g=>g.id===KS.sel))KS.sel=KR[0].id;renderKDetail();}
-function kRiskTd(g){return `<td class="num"><b>${g.r}</b>${g.nov?`<div class="mdl">✎ manual · data ${g.rd}</div>`:''}</td>`;}
-function renderKDetail(){const g=KR.find(x=>x.id===KS.sel);if(!g){$('krDetail').innerHTML='';return;}const Q=KQ[KS.level][g.q],ov=KS.ov[g.id]||{};
-  const rows=KF.map(f=>{const sg=g.c[f.k][0],m=ov[f.k],use=m||sg,w=Math.round(f.w*KS.w[f.k]);
-    return `<tr class="${m?'kov':''}"><td class="l"><b>${f.n}</b><div class="mdl">${esc(g.c[f.k][1])} · ${f.src==='data'?'data':f.src==='estimate'?'estimate':'enter'}</div></td><td class="num">${w}</td><td class="c"><span class="kr kr${sg}">${sg}</span></td>
-      <td class="c"><select class="sel ksel-in" data-kov="${f.k}" aria-label="Your rating for ${f.n}"><option value="">—</option>${[1,2,3,4,5].map(v=>`<option${m===v?' selected':''}>${v}</option>`).join('')}</select></td><td class="c"><span class="kr kr${use}">${use}</span></td></tr>`;}).join('');
-  let head=`<div class="kdh"><b>${esc(g.name)}</b><span>${Q[1]?pill(Q[1],Q[0]):`<span class="pill" style="background:var(--soft);color:var(--muted)">${Q[0]}</span>`}</span></div>
-    <div class="stats" style="margin:10px 0"><div><b>${g.r}</b><span>Supply risk${g.nov?` · data ${g.rd}`:''}</span></div><div><b>${kusd(g.spend)}</b><span>Spend · ${pct(g.share,0)}</span></div>`;
-  if(g.sup){const s=g.sup;head+=`<div><b>${pct(s.otd,0)}</b><span>On-time · 3 mo ${pct(s.otd3,0)}</span></div><div><b>${nf.format(Math.round(s.ppm))}</b><span>PPM · rating ${s.rating}</span></div></div>`;}
-  else head+=`<div><b>${g.ss.length}</b><span>Suppliers</span></div></div><p class="note" style="margin:0 0 6px">${esc(g.ss.map(s=>s.name).join(', '))}</p>`;
-  const rl=KS.level==='com'?'commodity group':'supplier';
-  $('krDetail').innerHTML=head+`<div class="khrow"><h3 class="kh3" style="margin:0">Risk rating · 1 low to 5 high</h3><button type="button" class="btn btn-outline btn-xs" id="kClear1"${g.nov?'':' disabled'} title="Remove your ratings for this ${rl} only">Reset this ${rl}</button></div><div class="tbl compact ktbl"><table><thead><tr><th class="l">Criterion</th><th>Weight</th><th class="c">Suggested</th><th class="c">Your rating</th><th class="c">Used</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <h3 class="kh3">Suggested action</h3><p style="margin:0">${g.perf?`<b>${esc(g.perf)}</b><br>`:''}${esc(Q[2])}</p>`;
+function renderKDetail(){const g=KR.find(x=>x.id===KS.sel);if(!g){$('krDetail').innerHTML='';return;}const Q=KQ[KS.level][g.q],sg=g.sg,X=sg.X,lv=KS.level==='com'?'commodity group':'supplier';
+  const row=(k,v,h)=>`<tr><td class="l">${k}</td><td class="l"><b>${v}</b>${h?`<div class="mdl">${h}</div>`:''}</td></tr>`;
+  const qi=X[1]>=.8?'High':X[1]>=.5?'Medium':'Low';
+  const s=g.sup;
+  $('krDetail').innerHTML=`<div class="kdh"><b>${esc(g.name)}</b><span>${kPill(g)}</span></div>
+   <div class="stats" style="margin:8px 0"><div><b>${g.i}</b><span>Profit impact</span></div><div><b>${g.r}</b><span>Supply risk</span></div><div><b>${kusd(g.spend)}</b><span>Spend · ${pct(g.share,0)}</span></div></div>
+   <div class="khrow"><span class="note" style="margin:0">${g.moved?`✎ Placed by you · data suggests ${sg.imp} / ${sg.risk}`:'At the data-suggested position'}</span><button type="button" class="btn btn-outline btn-xs" id="kReset1"${g.moved?'':' disabled'}>Reset this ${lv}</button></div>
+   <h3 class="kh3">Profit impact · Kraljic factors</h3>
+   <div class="tbl compact ktbl"><table><tbody>
+   ${row('Volume purchased',kusd(g.spend),'last 12 months')}
+   ${row('Share of total purchase cost',pct(g.share,1))}
+   ${row('Impact on product quality',qi,'estimate · e.g. accuracy, sealing, function')}
+   ${row('Business growth',`used in ${g.prods} of 13 products`,'products that need these parts')}
+   </tbody></table></div>
+   <h3 class="kh3">Supply risk · Kraljic factors</h3>
+   <div class="tbl compact ktbl"><table><tbody>
+   ${row('Availability',`${sg.lt.toFixed(1)} wks lead time · on-time ${pct(sg.mo,0)}`,s?`last 3 months ${pct(s.otd3,0)} · ${nf.format(Math.round(s.ppm))} PPM · rating ${s.rating}`:'')}
+   ${row('Number of suppliers',`${sg.n} in group${g.ss.some(x=>x.sole)?' · sole-source part':''}`,esc(g.ss.map(x=>x.name).join(', ')))}
+   ${row('Competitive demand',esc(X[2]),'estimate')}
+   ${row('Make-or-buy / substitution',X[0]>=4?'Hard: custom tooling or requalification':X[0]===3?'Some requalification needed':'Easy to substitute','estimate')}
+   ${row('Storage risk',esc(X[3]),'estimate')}
+   </tbody></table></div>
+   <h3 class="kh3">${KS.level==='com'?'Suggested strategy':'Suggested action'}</h3><p style="margin:0">${g.perf?`<b>${esc(g.perf)}</b><br>`:''}${esc(Q[2])}</p>`;
   $('kdH').textContent=KS.level==='com'?'Commodity group detail':'Supplier evaluation';}
-$('krDetail').addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.kov){const id=KS.sel,v=+t.value;KS.ov[id]=KS.ov[id]||{};if(v)KS.ov[id][t.dataset.kov]=v;else delete KS.ov[id][t.dataset.kov];if(!Object.keys(KS.ov[id]).length)delete KS.ov[id];kSave();renderStrategy();drawKraljic();}
-});
-$('krDetail').addEventListener('click',e=>{if(e.target.id!=='kClear1')return;delete KS.ov[KS.sel];kSave();renderStrategy();drawKraljic();});
 function drawKraljic(){if(!KR)return;const box=$('krChart'),W=Math.max(320,box.clientWidth||700),cp=box.closest('.panel'),dp=$('krDetail').closest('.panel'),side=dp&&cp&&Math.abs(dp.getBoundingClientRect().top-cp.getBoundingClientRect().top)<5;
   box.innerHTML='';const avail=side?dp.getBoundingClientRect().height-(box.getBoundingClientRect().top-cp.getBoundingClientRect().top)-parseFloat(getComputedStyle(cp).paddingBottom||20):0;
-  const H=Math.round(side?Math.max(420,avail):Math.min(600,Math.max(420,W*.8))),L=48,Rm=26,T=14,B=42,PAD=26;
-  const lo=Math.log10(3e3),hi=Math.log10(6e6),x=v=>L+(Math.log10(Math.max(v,3e3))-lo)/(hi-lo)*(W-L-Rm),y=v=>T+PAD+(1-v/100)*(H-T-PAD-B);
-  const tot=KR.reduce((a,g)=>a+g.spend,0),xs=x(tot*KS.xs),ys=y(KS.ys),sel=g=>!PUI.coms.size||PUI.coms.has(g.com),maxS=Math.max(...KR.map(g=>g.spend));
-  let g='';const quad=(x0,y0,x1,y1,c,label,sub,ax,bot)=>{const ty=bot?y1-24:y0+18;g+=`<rect x="${x0}" y="${y0}" width="${Math.max(0,x1-x0)}" height="${Math.max(0,y1-y0)}" fill="${c}" opacity=".07"/><text x="${ax==='l'?x0+8:x1-8}" y="${ty}" text-anchor="${ax==='l'?'start':'end'}" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--f-display)">${label}</text><text x="${ax==='l'?x0+8:x1-8}" y="${ty+15}" text-anchor="${ax==='l'?'start':'end'}" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${sub}</text>`;};
-  const sub=KS.level==='com'?['secure supply','partnership','simplify','use buying power']:['secure','partner','simplify','leverage'];
-  quad(L,T,xs,ys,'var(--warn)','Bottleneck',sub[0],'l');quad(xs,T,W-Rm,ys,'var(--bad)','Strategic',sub[1],'r');quad(L,ys,xs,H-B,'var(--muted)','Non-critical',sub[2],'l',1);quad(xs,ys,W-Rm,H-B,'var(--ok)','Leverage',sub[3],'r',1);
-  g+=`<line x1="${xs}" x2="${xs}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="${L}" x2="${W-Rm}" y1="${ys}" y2="${ys}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
-  [1e4,1e5,1e6].concat(W>560?[3e4,3e5,3e6]:[]).forEach(v=>{g+=`<text x="${x(v)}" y="${H-B+17}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${kusd(v)}</text>`;});
-  [0,25,50,75,100].forEach(v=>{g+=`<text x="${L-7}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${v}</text>`;});
-  g+=`<text x="${(L+W-Rm)/2}" y="${H-5}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">Profit impact · spend →</text><text transform="translate(12,${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">Supply risk →</text>`;
-  const pts=KR.map(k=>({k,cx:x(k.spend),cy:y(k.r),rad:5+13*Math.sqrt(k.spend/maxS)}));
-  pts.forEach(p=>{const col=p.k.q==='str'?'var(--bad)':p.k.q==='lev'?'var(--ok)':p.k.q==='bot'?'var(--warn)':'var(--muted)',on=KS.sel===p.k.id;
-    g+=`<g opacity="${sel(p.k)?1:.3}" data-ksel="${esc(p.k.id)}" style="cursor:pointer"><circle cx="${p.cx}" cy="${p.cy}" r="${p.rad+6}" fill="transparent"/><circle cx="${p.cx}" cy="${p.cy}" r="${p.rad}" fill="${col}" fill-opacity="${on?.55:.25}" stroke="${on?'var(--ink)':col}" stroke-width="${on?2.5:1.5}"><title>${esc(p.k.name)} · ${kusd(p.k.spend)} · risk ${p.k.r}</title></circle></g>`;});
+  const H=Math.round(side?Math.max(420,Math.min(avail,W*1.05)):Math.min(620,Math.max(420,W*.9))),L=48,Rm=14,T=14,B=42,P=16;
+  const x=v=>L+P+v/100*(W-L-Rm-2*P),y=v=>T+P+(1-v/100)*(H-T-B-2*P),xv=px=>kclamp((px-L-P)/(W-L-Rm-2*P)*100),yv=py=>kclamp((1-(py-T-P)/(H-T-B-2*P))*100);
+  const xm=x(50),ym=y(50),sel=g=>!PUI.coms.size||PUI.coms.has(g.com),maxS=Math.max(...KR.map(g=>g.spend));
+  let g='';const quad=(x0,y0,x1,y1,c,label,sub,ax,bot)=>{const ty=bot?y1-24:y0+18;g+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="${c}" opacity=".07"/><text x="${ax==='l'?x0+8:x1-8}" y="${ty}" text-anchor="${ax==='l'?'start':'end'}" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--f-display)">${label}</text><text x="${ax==='l'?x0+8:x1-8}" y="${ty+15}" text-anchor="${ax==='l'?'start':'end'}" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${sub}</text>`;};
+  const sub=KS.level==='com'?['use buying power','partnership','simplify','secure supply']:['leverage','partner','simplify','secure'];
+  quad(L,T,xm,ym,'var(--ok)','Leverage',sub[0],'l');quad(xm,T,W-Rm,ym,'var(--bad)','Strategic',sub[1],'r');quad(L,ym,xm,H-B,'var(--muted)','Non-critical',sub[2],'l',1);quad(xm,ym,W-Rm,H-B,'var(--warn)','Bottleneck',sub[3],'r',1);
+  g+=`<line x1="${xm}" x2="${xm}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="${L}" x2="${W-Rm}" y1="${ym}" y2="${ym}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
+  g+=`<text x="${L+8}" y="${H-B+17}" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">low</text><text x="${W-Rm}" y="${H-B+17}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">high</text>`;
+  g+=`<text x="${(L+W-Rm)/2}" y="${H-5}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">Supply risk →</text><text transform="translate(14,${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">Profit impact →</text><text x="${L-6}" y="${T+12}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">high</text><text x="${L-6}" y="${H-B}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">low</text>`;
+  const pts=KR.map(k=>({k,cx:x(k.r),cy:y(k.i),rad:6+12*Math.sqrt(k.spend/maxS)}));
+  pts.forEach(p=>{if(!p.k.moved)return;const sx=x(p.k.sg.risk),sy=y(p.k.sg.imp);g+=`<g opacity="${sel(p.k)?.8:.25}" style="pointer-events:none"><line x1="${sx}" y1="${sy}" x2="${p.cx}" y2="${p.cy}" stroke="var(--muted)" stroke-dasharray="3 3"/><circle cx="${sx}" cy="${sy}" r="3" fill="var(--muted)"/></g>`;});
+  const col=q=>q==='str'?'var(--bad)':q==='lev'?'var(--ok)':q==='bot'?'var(--warn)':'var(--muted)';
+  pts.forEach(p=>{const on=KS.sel===p.k.id;g+=`<g class="kb" opacity="${sel(p.k)?1:.3}" data-ksel="${esc(p.k.id)}" tabindex="0" role="button" aria-label="${esc(p.k.name)}: profit impact ${p.k.i}, supply risk ${p.k.r}. Drag or use arrow keys to move."><circle cx="${p.cx}" cy="${p.cy}" r="${p.rad+8}" fill="transparent"/><circle class="kc" cx="${p.cx}" cy="${p.cy}" r="${p.rad}" fill="${col(p.k.q)}" fill-opacity="${on?.55:.28}" stroke="${on?'var(--ink)':col(p.k.q)}" stroke-width="${on?2.5:1.5}"/></g>`;});
   const obs=pts.map(p=>({x0:p.cx-p.rad,x1:p.cx+p.rad,y0:p.cy-p.rad,y1:p.cy+p.rad,own:p}));
-  obs.push({x0:L,x1:L+115,y0:T,y1:T+38},{x0:W-Rm-115,x1:W-Rm,y0:T,y1:T+38},{x0:L,x1:L+115,y0:H-B-42,y1:H-B},{x0:W-Rm-120,x1:W-Rm,y0:H-B-42,y1:H-B});
-  const over=(a,b)=>!(a.x1<b.x0||a.x0>b.x1||a.y1<b.y0||a.y0>b.y1);
+  obs.push({x0:L,x1:L+130,y0:T,y1:T+38},{x0:W-Rm-120,x1:W-Rm,y0:T,y1:T+38},{x0:L,x1:L+115,y0:H-B-42,y1:H-B},{x0:W-Rm-120,x1:W-Rm,y0:H-B-42,y1:H-B});
   pts.slice().sort((a,b)=>b.k.spend-a.k.spend).forEach(p=>{const lab=KS.level==='com'?p.k.name.replace(/ \(.*\)/,''):p.k.name.split(' ').slice(0,2).join(' '),w=lab.length*6.5,h=12,r=p.rad;
-    const cand=[];for(const dy of [0,-13,13,-26,26,-39,39]){cand.push(['start',p.cx+r+4,p.cy+4+dy]);cand.push(['end',p.cx-r-4,p.cy+4+dy]);}
-    cand.push(['middle',p.cx,p.cy-r-5],['middle',p.cx,p.cy+r+13]);
-    const box=([an,x,y])=>({x0:an==='start'?x:an==='end'?x-w:x-w/2,x1:an==='start'?x+w:an==='end'?x:x+w/2,y0:y-h+2,y1:y+2});
-    const fits=c=>{const bb=box(c);return bb.x0>=L+2&&bb.x1<=W-2&&bb.y0>=T&&bb.y1<=H-B;};
-    const ov=c=>{const bb=box(c);return obs.filter(o=>o.own!==p).reduce((s,o)=>s+Math.max(0,Math.min(bb.x1,o.x1)-Math.max(bb.x0,o.x0))*Math.max(0,Math.min(bb.y1,o.y1)-Math.max(bb.y0,o.y0)),0);};
-    const fc=cand.filter(fits);let pick=fc.find(c=>!ov(c))||fc.sort((a,b)=>ov(a)-ov(b))[0]||cand[0];
-    obs.push({...box(pick),own:p});
-    g+=`<text x="${pick[1]}" y="${pick[2]}" text-anchor="${pick[0]}" font-size="11" fill="var(--ink)" opacity="${sel(p.k)?1:.35}" style="pointer-events:none;paint-order:stroke" stroke="var(--panel)" stroke-width="3">${esc(lab)}</text>`;});
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kraljic matrix">${g}</svg>`;}
+    const cand=[];for(const dy of [0,-13,13,-26,26,-39,39]){cand.push(['start',p.cx+r+4,p.cy+4+dy]);cand.push(['end',p.cx-r-4,p.cy+4+dy]);}cand.push(['middle',p.cx,p.cy-r-5],['middle',p.cx,p.cy+r+13]);
+    const bx=([an,X,Y])=>({x0:an==='start'?X:an==='end'?X-w:X-w/2,x1:an==='start'?X+w:an==='end'?X:X+w/2,y0:Y-h+2,y1:Y+2});
+    const fits=c=>{const b=bx(c);return b.x0>=L+2&&b.x1<=W-2&&b.y0>=T&&b.y1<=H-B;};
+    const ov=c=>{const b=bx(c);return obs.filter(o=>o.own!==p).reduce((s,o)=>s+Math.max(0,Math.min(b.x1,o.x1)-Math.max(b.x0,o.x0))*Math.max(0,Math.min(b.y1,o.y1)-Math.max(b.y0,o.y0)),0);};
+    const fc=cand.filter(fits);const pick=fc.find(c=>!ov(c))||fc.sort((a,b)=>ov(a)-ov(b))[0]||cand[0];obs.push({...bx(pick),own:p});
+    g+=`<text data-klab="${esc(p.k.id)}" x="${pick[1]}" y="${pick[2]}" text-anchor="${pick[0]}" font-size="11" fill="var(--ink)" opacity="${sel(p.k)?1:.35}" style="pointer-events:none;paint-order:stroke" stroke="var(--panel)" stroke-width="3">${esc(lab)}${p.k.moved?' ✎':''}</text>`;});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kraljic matrix, drag bubbles to place" style="touch-action:none;user-select:none">${g}</svg>`;
+  KDRAW={xv,yv};}
 function kRefresh(){renderStrategy();drawKraljic();}
+function kSet(id,r,i){const g=KR.find(x=>x.id===id);if(!g)return;if(r===g.sg.risk&&i===g.sg.imp)delete KS.pos[id];else KS.pos[id]={r,i};kSave();}
+// drag and drop
+(function(){let drag=null;const box=$('krChart');
+  const pt=e=>{const svg=box.querySelector('svg'),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
+  box.addEventListener('pointerdown',e=>{const gEl=e.target.closest('g.kb');if(!gEl)return;e.preventDefault();const p=pt(e),c=gEl.querySelector('.kc');
+    drag={id:gEl.dataset.ksel,el:gEl,c,x0:p.x,y0:p.y,cx:+c.getAttribute('cx'),cy:+c.getAttribute('cy'),moved:false};gEl.setPointerCapture&&gEl.setPointerCapture(e.pointerId);});
+  box.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),dx=p.x-drag.x0,dy=p.y-drag.y0;if(!drag.moved&&Math.hypot(dx,dy)<3)return;drag.moved=true;
+    drag.el.setAttribute('transform',`translate(${dx},${dy})`);const lab=box.querySelector(`[data-klab="${CSS.escape(drag.id)}"]`);if(lab)lab.setAttribute('transform',`translate(${dx},${dy})`);
+    drag.nx=drag.cx+dx;drag.ny=drag.cy+dy;});
+  const end=e=>{if(!drag)return;const d=drag;drag=null;KS.sel=d.id;
+    if(d.moved&&KDRAW)kSet(d.id,KDRAW.xv(d.nx),KDRAW.yv(d.ny));kRefresh();
+    const f=box.querySelector(`g.kb[data-ksel="${CSS.escape(d.id)}"]`);if(f)f.focus({preventScroll:true});};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  box.addEventListener('keydown',e=>{const gEl=e.target.closest('g.kb');if(!gEl)return;const id=gEl.dataset.ksel,k=KR.find(x=>x.id===id);if(!k)return;
+    const st=e.shiftKey?10:2,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,st],ArrowDown:[0,-st]}[e.key];
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();KS.sel=id;kRefresh();}else if(m){e.preventDefault();KS.sel=id;kSet(id,kclamp(k.r+m[0]),kclamp(k.i+m[1]));kRefresh();const f=box.querySelector(`g.kb[data-ksel="${CSS.escape(id)}"]`);if(f)f.focus({preventScroll:true});}});})();
 $('krLevel').addEventListener('click',e=>{const b=e.target.closest('[data-kl]');if(!b)return;KS.level=b.dataset.kl;KS.sel=null;kRefresh();});
-$('krWeights').addEventListener('input',e=>{const i=e.target;if(i.dataset.kw){const f=KF.find(x=>x.k===i.dataset.kw);KS.w[f.k]=+i.value/f.w;}else if(i.dataset.kx)KS.xs=+i.value;else if(i.dataset.ky)KS.ys=+i.value;else return;
-  i.nextElementSibling.textContent=i.dataset.kw?i.value:i.dataset.kx?pct(+i.value,0):i.value;
-  renderStrategy();drawKraljic();});
-$('krClearAll').addEventListener('click',()=>{KS.ov={};kSave();kRefresh();});
-$('krReset').addEventListener('click',()=>{KS.w={...KDEF.w};KS.xs=KDEF.xs;KS.ys=KDEF.ys;KS.rebuild=true;kRefresh();});
-$('krChart').addEventListener('click',e=>{const t=e.target.closest('[data-ksel]');if(!t)return;KS.sel=t.dataset.ksel;renderStrategy();drawKraljic();});
-$('krBody').addEventListener('click',e=>{const t=e.target.closest('[data-ksel]');if(!t)return;KS.sel=t.dataset.ksel;renderStrategy();drawKraljic();});
+$('krResetAll').addEventListener('click',()=>{KS.pos={};kSave();kRefresh();});
+$('krDetail').addEventListener('click',e=>{if(e.target.id!=='kReset1')return;delete KS.pos[KS.sel];kSave();kRefresh();});
+$('krBody').addEventListener('click',e=>{const t=e.target.closest('[data-ksel]');if(!t)return;KS.sel=t.dataset.ksel;kRefresh();});
 $('mrpFilter').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;PUI.mrpF=b.dataset.mf;renderMrp();});
 $('poFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;PUI.poF=b.dataset.pf;renderPo();});
 $('poSup').addEventListener('change',e=>{PUI.poSup=e.target.value;renderPo();});
