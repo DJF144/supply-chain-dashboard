@@ -273,6 +273,7 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
 .combar h2{margin:0}
 .combar .note{margin:0}
 .combar .pill-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+#purActions{max-height:600px;overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 
 </style></head><body>
 <header class="band">
@@ -1356,7 +1357,7 @@ function renderPurch(){
   now.forEach(m=>acts.push({sev:1,t:`Order ${m.name} (${m.id})`,d:`${m.supName} · lead time ${m.lt} wks · ${m.status==='late'?'needed '+dfmt(m.need)+', ask for a shorter lead time':'order by '+dfmt(m.orderBy)}`,v:nf.format(m.qty),u:'suggested qty'}));
   late.filter(p=>p.st!=='bad').forEach(p=>acts.push({sev:2,t:`Follow up PO ${p.po} · ${p.desc}`,d:`${p.supName} · ${p.late} days late`,v:nf.format(p.openQ),u:'open qty'}));
   C.pos.filter(p=>!p.conf&&!p.late).forEach(p=>acts.push({sev:3,t:`Get confirmation for PO ${p.po}`,d:`${p.supName} · due ${dfmt(p.due)}`,v:nf.format(p.openQ),u:'open qty'}));
-  $('purActions').innerHTML=acts.slice(0,6).map(a=>`<div class="act"><span class="tag" style="background:${a.sev===0?'var(--bad)':a.sev===1?'var(--red)':'var(--warn)'}"></span><div><b>${esc(a.t)}</b><div class="mut">${esc(a.d)}</div></div><div style="text-align:right"><b style="font:500 20px var(--f-display)">${a.v}</b><div class="mut" style="font:500 11px var(--f-mono)">${a.u}</div></div></div>`).join('')+(acts.length>6?`<p class="note" style="margin:4px 0 0">+ ${acts.length-6} more on Material Needs and Open POs</p>`:'')||'<p class="empty">Nothing urgent today.</p>';
+  $('todoH').textContent=`Today's actions (${acts.length})`;$('purActions').innerHTML=acts.map(a=>`<div class="act"><span class="tag" style="background:${a.sev===0?'var(--bad)':a.sev===1?'var(--red)':'var(--warn)'}"></span><div><b>${esc(a.t)}</b><div class="mut">${esc(a.d)}</div></div><div style="text-align:right"><b style="font:500 20px var(--f-display)">${a.v}</b><div class="mut" style="font:500 11px var(--f-mono)">${a.u}</div></div></div>`).join('')||'<p class="empty">Nothing urgent today.</p>';
   const cnt=f=>C.mrp.filter(f).length,red=v=>v>0?' style="color:var(--bad)"':'';
   $('purStatus').innerHTML=`<div><b${red(cnt(m=>m.status==='now'||m.status==='late'))}>${cnt(m=>m.status==='now'||m.status==='late')}</b><span>Parts to order now</span></div><div><b>${cnt(m=>m.status==='plan')}</b><span>Orders to plan</span></div><div><b>${cnt(m=>m.status==='ok')}</b><span>Parts covered</span></div><div><b${red(C.pos.filter(p=>p.st==='bad').length)}>${C.pos.filter(p=>p.st==='bad').length}</b><span>Line-down risks</span></div><div><b>${C.pos.filter(p=>p.late>0).length}</b><span>Late POs</span></div><div><b>${C.pos.filter(p=>p.dueSoon).length}</b><span>POs due in 7 days</span></div>`;
   const mx=Math.max(...C.coms.map(c=>c.spend));
