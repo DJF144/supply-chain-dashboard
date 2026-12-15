@@ -274,6 +274,7 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
 .combar .note{margin:0}
 .combar .pill-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
 #purActions{max-height:600px;overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
+#pg-str td{padding:8px 8px} #pg-str th{white-space:normal;vertical-align:bottom}
 
 </style></head><body>
 <header class="band">
@@ -292,6 +293,7 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
       <button type="button" class="tab" role="tab" id="tab-mrp" aria-controls="pg-mrp" aria-selected="false" data-mod="pr" hidden>Material Needs</button>
       <button type="button" class="tab" role="tab" id="tab-po" aria-controls="pg-po" aria-selected="false" data-mod="pr" hidden>Open POs</button>
       <button type="button" class="tab" role="tab" id="tab-sup" aria-controls="pg-sup" aria-selected="false" data-mod="pr" hidden>Suppliers</button>
+      <button type="button" class="tab" role="tab" id="tab-str" aria-controls="pg-str" aria-selected="false" data-mod="pr" hidden>Strategy</button>
       <button type="button" class="tab" role="tab" id="tab-pset" aria-controls="pg-pset" aria-selected="false" data-mod="pr" hidden>Settings</button>
     </nav>
   </div>
@@ -423,6 +425,30 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
       <h2 id="rcH">Recent receipts</h2>
       <p class="note" id="rcNote"></p>
       <div class="tbl compact"><table><thead><tr><th style="text-align:left">PO</th><th style="text-align:left">Part</th><th>Confirmed date</th><th>Received</th><th>Days late</th><th>Qty</th><th>Rejected</th><th>Price paid</th><th>Standard price</th></tr></thead><tbody id="rcBody"></tbody></table></div>
+    </section>
+  </div>
+
+  <!-- P6 Strategy: Kraljic matrix -->
+  <div id="pg-str" class="page" role="tabpanel" aria-labelledby="tab-str" hidden>
+    <section class="panel" aria-labelledby="krH">
+      <h2 id="krH">Kraljic matrix · commodity groups</h2>
+      <p class="note">Profit impact = spend in the last 12 months (log scale; high = 5% of spend or more) · supply risk = score from 0 to 100 (high = 50 or more) · bubble size = spend</p>
+      <div class="chart" id="krChart"></div>
+    </section>
+    <section class="panel" aria-labelledby="krTH">
+      <h2 id="krTH">Strategy by commodity group</h2>
+      <div class="tbl"><table><thead><tr><th class="l">Commodity group</th><th>Spend</th><th>Share</th><th>Suppliers</th><th>Supply risk</th><th class="l">Risk drivers</th><th class="c">Quadrant</th><th class="l">Suggested strategy</th></tr></thead><tbody id="krBody"></tbody></table></div>
+    </section>
+    <section class="panel" aria-labelledby="krSH">
+      <h2 id="krSH">How the supply risk score works</h2>
+      <ul class="issues">
+        <li><b>Few suppliers:</b> one supplier in the group +25, two suppliers +10</li>
+        <li><b>Sole-source part</b> in the group +20</li>
+        <li><b>Long lead time</b> (spend-weighted): 12 weeks or more +25, 9 weeks or more +15, 6 weeks or more +5</li>
+        <li><b>Delivery:</b> a supplier more than 5 points below the on-time target +15, below target +8 · <b>Quality:</b> a supplier above the PPM target +10</li>
+        <li><b>Import:</b> supplier in Europe or Asia +15, Mexico +5</li>
+        <li><b>Technical complexity</b> of the parts (custom vs. catalog): 0 to +20</li>
+      </ul>
     </section>
   </div>
 
@@ -978,7 +1004,7 @@ function draw(){
   if(PAGE==='dash'){drawAvf();drawFill();}
   if(PAGE==='cons'){drawMg();drawWf();}
   if(PAGE==='set'&&UI.seaCat)seasonChart($('seaChart'),R.idx[UI.seaCat]);
-  if(PAGE==='pur'||PAGE==='sup')drawPurch();
+  if(PAGE==='pur'||PAGE==='sup'||PAGE==='str')drawPurch();
 }
 function renderDash(){
   const T=R.total;
@@ -1252,7 +1278,7 @@ const PARTS=[
  {id:'P-6001',name:'Sensor cable, 10 m',sup:'S06',price:21.4,lt:5,moq:300,bom:per(P_SENS)},
  {id:'P-7001',name:'Transmitter housing, die-cast aluminum',sup:'S07',price:38,lt:7,moq:100,bom:per(P_TX)},
  {id:'P-7002',name:'Analyzer cabinet, stainless',sup:'S07',price:690,lt:9,moq:10,bom:per(['AN-PO4'])},
- {id:'P-7101',name:'Analyzer pump & valve module',sup:'S11',price:1480,lt:12,moq:10,bom:per(['AN-PO4'])},
+ {id:'P-7101',name:'Analyzer pump & valve module',sup:'S11',price:1480,lt:14,moq:10,bom:per(['AN-PO4'])},
  {id:'P-8001',name:'Buffer concentrate pH 7',sup:'S08',price:2.9,lt:3,moq:1000,bom:{'BF-07':1,'CK-20':2}},
  {id:'P-8002',name:'Phosphate reagent set (startup)',sup:'S08',price:64,lt:4,moq:20,bom:per(['AN-PO4'])},
  {id:'P-9001',name:'Shipping carton set',sup:'S09',price:2.1,lt:2,moq:2000,bom:per(P_ALL)},
@@ -1382,7 +1408,7 @@ function renderPurch(){
   $('spendBars').innerHTML=C.coms.map(c=>`<div class="r"><span>${esc(c.com)}</span><span class="t"><i style="width:${(c.spend/mx*100).toFixed(1)}%"></i></span><span class="v">${kusd(c.spend)}<small>${pct(c.spend/C.tot.spend,0)}</small></span></div>`).join('');
   $('ppvBody').innerHTML=C.coms.map(c=>`<tr><td class="l">${esc(c.com)}</td>${td(kusd(c.spend))}${td((c.ppv>0?'+':'')+kusd(c.ppv))}<td class="num">${Math.abs(c.ppvp)>.03?pill(c.ppvp>0?'bad':'ok',spct(c.ppvp)):spct(c.ppvp)}</td><td class="l" style="white-space:normal;color:var(--muted)">${esc(c.note)}</td></tr>`).join('')+
     `<tr class="tot"><td class="l">Total</td>${td(kusd(C.tot.spend))}${td((C.tot.ppv>0?'+':'')+kusd(C.tot.ppv))}${td(spct(C.tot.ppvp))}<td></td></tr>`;
-  renderMrp();renderPo();renderSup();
+  renderMrp();renderPo();renderSup();renderStrategy();
 }
 const ST={ok:['ok','Covered'],plan:['warn','Plan'],now:['bad','Order now'],late:['bad','Late: expedite']};
 function renderMrp(){const PNAME=new Map(R.series.map(s=>[s.sku,s.product])),C=PC,fl=['All','Order now','Plan','Covered'];
@@ -1416,7 +1442,7 @@ function renderSup(){const C=PC,rated=k=>C.sup.filter(s=>s.rating===k).length,wl
   const w=v=>Math.max(0,Math.min(1,(v-.5)/.5))*100;
   $('supChart').innerHTML=C.sup.slice().sort((a,b)=>b.spend-a.spend).map(s=>`<div class="r"><span>${esc(s.name)}</span><span class="t"><i class="${s.otd>=PSET.otdT?'':s.otd>=PSET.otdT-.07?'mid':'lo'}" style="width:${w(s.otd).toFixed(1)}%"></i><b style="left:${w(PSET.otdT).toFixed(1)}%"></b></span><span class="v">${pct(s.otd)}</span></div>`).join('');
 }
-function drawPurch(){if(!PC||!PD.hasBom)return;const C=PC,labels=C.ms.map(mLabel),lo=Math.min(.75,...C.otdM.filter(v=>v!=null))-.05;
+function drawPurch(){if(!PC||!PD.hasBom)return;if(PAGE==='str')drawKraljic();const C=PC,labels=C.ms.map(mLabel),lo=Math.min(.75,...C.otdM.filter(v=>v!=null))-.05;
   if(PAGE==='pur')lineChart($('otdChart'),{labels,series:[{values:C.otdM,color:'var(--blue)',area:true,end:true},{values:labels.map(()=>PSET.otdT),color:'var(--red)',dash:true}],yMin:Math.floor(lo*20)/20,yMax:1,fmt:v=>pct(v,0),tipFmt:i=>`${labels[i]}<br>On-time <b>${pct(C.otdM[i])}</b> · target ${pct(PSET.otdT,0)}`});
   if(PAGE==='sup'){const ss=C.sup.slice().sort((a,b)=>b.spend-a.spend);
     const S=C.sup.find(s=>s.id===PUI.sup),roll=S.monthly.map((_,i)=>{const l=S.rec.filter(x=>x.i<=i&&x.i>i-3);return i<2||!l.length?null:l.filter(x=>x.delay<=0).length/l.length;}),mn=Math.min(.7,...roll.filter(v=>v!=null))-.05;
@@ -1427,6 +1453,49 @@ $('comChips').addEventListener('click',e=>{const b=e.target.closest('[data-com]'
   if(c==='__all')PUI.coms.clear();else PUI.coms.has(c)?PUI.coms.delete(c):PUI.coms.add(c);
   try{localStorage.setItem('scd-coms',JSON.stringify([...PUI.coms]));}catch(e){}
   PUI.poSup='All';renderPurch();draw();});
+// ---------- Kraljic matrix ----------
+const COMPLEX={'Electronics (PCBA)':20,'Glass & optics':20,'Pumps & fluidics':15,'Machined metal parts':10,'Metal housings (die-cast)':10,'Plastics (injection molding)':10,'Power supplies':10,'Cables & harnesses':5,'Connectors':5,'Stamped & spring parts':5,'Chemicals & reagents':5,'Seals & elastomers':3};
+const KQ={str:['Strategic','bad','Partnership: long-term agreement, shared forecasts, joint cost and quality projects; qualify a second source.'],
+  lev:['Leverage','ok','Use buying power: bundle volume, run RFQs, negotiate price, terms and MOQ.'],
+  bot:['Bottleneck','warn','Secure supply: safety stock or a stocking agreement, longer forecast visibility, develop a backup supplier.'],
+  non:['Non-critical','','Simplify: Kanban or blanket orders, catalogs, fewer suppliers, automate ordering.']};
+let KR=null;
+function kraljic(){const keepC=PUI.coms;PUI.coms=new Set();const C=purchCalc();PUI.coms=keepC;
+  const tot=C.tot.spend;
+  return C.coms.map(c=>{const ss=C.sup.filter(s=>s.com===c.com),parts=PD.parts.filter(p=>ss.some(s=>s.id===p.sup)),f=[];let r=0;
+    if(ss.length===1){r+=25;f.push('one supplier');}else if(ss.length===2){r+=10;f.push('two suppliers');}
+    if(ss.some(s=>s.sole)){r+=20;f.push('sole-source part');}
+    const lt=ss.reduce((a,s)=>a+s.lt*s.spend,0)/c.spend;if(lt>=12){r+=25;f.push(`lead time ${lt.toFixed(0)} wks`);}else if(lt>=9){r+=15;f.push(`lead time ${lt.toFixed(0)} wks`);}else if(lt>=6){r+=5;}
+    const mo=Math.min(...ss.map(s=>s.otd));if(mo<PSET.otdT-.05){r+=15;f.push(`on-time ${pct(mo,0)}`);}else if(mo<PSET.otdT){r+=8;f.push(`on-time ${pct(mo,0)}`);}
+    const mp=Math.max(...ss.map(s=>s.ppm));if(mp>PSET.ppmT){r+=10;f.push(`${nf.format(Math.round(mp))} PPM`);}
+    if(ss.some(s=>/, DE$/.test(s.loc))){r+=15;f.push('imported from Germany');}else if(ss.some(s=>/, MX$/.test(s.loc))){r+=5;f.push('imported from Mexico');}
+    const cx=COMPLEX[c.com]||0;r+=cx;if(cx>=15)f.push('custom, engineered parts');
+    r=Math.min(100,r);const share=c.spend/tot,q=share>=.05?(r>=50?'str':'lev'):(r>=50?'bot':'non');
+    return {...c,share,r,f,q,n:ss.length,sups:ss.map(s=>s.name),parts:parts.length};}).sort((a,b)=>b.spend-a.spend);}
+function renderStrategy(){KR=kraljic();const sel=g=>!PUI.coms.size||PUI.coms.has(g.com);
+  $('krBody').innerHTML=KR.map(g=>`<tr style="${sel(g)?'':'opacity:.45'}"><td class="l"><b>${esc(g.com)}</b><div class="mdl">${esc(g.sups.join(', '))}</div></td>${td(kusd(g.spend))}${td(pct(g.share,0))}${td(g.n)}${td(g.r)}<td class="l" style="white-space:normal;min-width:150px;color:var(--muted)">${esc(g.f.join(' · ')||'—')}</td><td class="c">${KQ[g.q][1]?pill(KQ[g.q][1],KQ[g.q][0]):`<span class="pill" style="background:var(--soft);color:var(--muted)">${KQ[g.q][0]}</span>`}</td><td class="l" style="white-space:normal;min-width:200px">${esc(KQ[g.q][2])}</td></tr>`).join('');}
+function drawKraljic(){if(!KR)return;const box=$('krChart'),W=Math.max(320,box.clientWidth||900),H=Math.round(Math.min(560,Math.max(380,W*.5))),L=56,Rm=16,T=16,B=44;
+  const lo=Math.log10(5e3),hi=Math.log10(6e6),x=v=>L+(Math.log10(Math.max(v,5e3))-lo)/(hi-lo)*(W-L-Rm),y=v=>T+(1-v/100)*(H-T-B);
+  const tot=KR.reduce((a,g)=>a+g.spend,0),xs=x(tot*.05),ys=y(50),sel=g=>!PUI.coms.size||PUI.coms.has(g.com),maxS=Math.max(...KR.map(g=>g.spend));
+  let g='';
+  const quad=(x0,y0,x1,y1,c,label,sub,ax)=>{g+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="${c}" opacity=".07"/><text x="${ax==='l'?x0+10:x1-10}" y="${y0+20}" text-anchor="${ax==='l'?'start':'end'}" font-size="13" font-weight="700" fill="var(--ink)" font-family="var(--f-display)">${label}</text><text x="${ax==='l'?x0+10:x1-10}" y="${y0+36}" text-anchor="${ax==='l'?'start':'end'}" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${sub}</text>`;};
+  quad(L,T,xs,ys,'var(--warn)','Bottleneck','secure supply','l');quad(xs,T,W-Rm,ys,'var(--bad)','Strategic','partnership','r');
+  quad(L,ys,xs,H-B,'var(--muted)','Non-critical','simplify','l');quad(xs,ys,W-Rm,H-B,'var(--ok)','Leverage','use buying power','r');
+  g+=`<line x1="${xs}" x2="${xs}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="${L}" x2="${W-Rm}" y1="${ys}" y2="${ys}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
+  [1e4,3e4,1e5,3e5,1e6,3e6].forEach(v=>{g+=`<text x="${x(v)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${kusd(v)}</text>`;});
+  [0,25,50,75,100].forEach(v=>{g+=`<text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${v}</text>`;});
+  g+=`<text x="${(L+W-Rm)/2}" y="${H-6}" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--f-mono)">Profit impact · spend, last 12 months →</text><text transform="translate(14,${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--f-mono)">Supply risk score →</text>`;
+  const pts=KR.map(k=>({k,cx:x(k.spend),cy:y(k.r),rad:6+18*Math.sqrt(k.spend/maxS)}));
+  pts.forEach(p=>{const col=p.k.q==='str'?'var(--bad)':p.k.q==='lev'?'var(--ok)':p.k.q==='bot'?'var(--warn)':'var(--muted)';
+    g+=`<g opacity="${sel(p.k)?1:.3}"><circle cx="${p.cx}" cy="${p.cy}" r="${p.rad}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="1.5"><title>${esc(p.k.com)} · ${kusd(p.k.spend)} · risk ${p.k.r}</title></circle></g>`;});
+  // labels with simple collision avoidance
+  const placed=[];pts.slice().sort((a,b)=>b.k.spend-a.k.spend).forEach(p=>{const lab=p.k.com.replace(/ \(.*\)/,''),w=lab.length*6.4;let lx=p.cx+p.rad+5,ly=p.cy+4,anchor='start';
+    if(lx+w>W-Rm){lx=p.cx-p.rad-5;anchor='end';}
+    const bx=()=>anchor==='start'?[lx,lx+w]:[lx-w,lx];let tries=0;
+    while(placed.some(q=>Math.abs(q.y-ly)<13&&!(bx()[1]<q.x0||bx()[0]>q.x1))&&tries<8){ly+=(tries%2?-1:1)*13*(Math.floor(tries/2)+1);tries++;}
+    placed.push({y:ly,x0:bx()[0],x1:bx()[1]});
+    g+=`<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="11.5" fill="var(--ink)" opacity="${sel(p.k)?1:.35}">${esc(lab)}</text>`;});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kraljic matrix of commodity groups">${g}</svg>`;}
 $('mrpFilter').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;PUI.mrpF=b.dataset.mf;renderMrp();});
 $('poFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;PUI.poF=b.dataset.pf;renderPo();});
 $('poSup').addEventListener('change',e=>{PUI.poSup=e.target.value;renderPo();});
@@ -1446,7 +1515,7 @@ $('supBody').addEventListener('click',e=>{const r=e.target.closest('[data-sup]')
   $('otdT').addEventListener('change',e=>{const v=+e.target.value;if(v>0&&v<=100){PSET.otdT=v/100;renderPurch();draw();}});
   $('ppmT').addEventListener('change',e=>{const v=+e.target.value;if(v>0){PSET.ppmT=v;renderPurch();draw();}});})();
 // two sections: Demand Planning and Procurement
-const PR_PAGES=['pur','mrp','po','sup','pset'],LASTP={dp:'dash',pr:'pur'};
+const PR_PAGES=['pur','mrp','po','sup','str','pset'],LASTP={dp:'dash',pr:'pur'};
 function modSync(t){const m=PR_PAGES.includes(t)?'pr':'dp';LASTP[m]=t;
   document.querySelectorAll('nav.tabs .tab').forEach(b=>{b.hidden=(b.dataset.mod||'dp')!==m;});
   document.querySelectorAll('.modsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sw===m));
@@ -1454,7 +1523,7 @@ function modSync(t){const m=PR_PAGES.includes(t)?'pr':'dp';LASTP[m]=t;
 document.querySelectorAll('.modsw button').forEach(b=>b.addEventListener('click',()=>showTab(LASTP[b.dataset.sw])));
 modSync('dash');
 
-const PAGES=['dash','sf','acc','ex','inv','cons','data','set','pur','mrp','po','sup','pset'];
+const PAGES=['dash','sf','acc','ex','inv','cons','data','set','pur','mrp','po','sup','str','pset'];
 function showTab(t){PAGE=t;modSync(t);try{history.replaceState(null,'',t==='dash'?location.pathname+location.search:'#'+t);}catch(e){}PAGES.forEach(p=>{$('pg-'+p).hidden=p!==t;$('tab-'+p).setAttribute('aria-selected',p===t);});draw();}
 PAGES.forEach(p=>$('tab-'+p).addEventListener('click',()=>showTab(p)));
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'dash';if(PAGES.includes(h)&&h!==PAGE)showTab(h);});
