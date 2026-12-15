@@ -24,7 +24,7 @@ A **My commodities** filter at the top lets a buyer show only their own commodit
 - **Overview:** spend, supplier on-time delivery, quality (PPM), purchase price variance, open POs, and today's actions.
 - **Material Needs:** which parts need to be ordered, how many and by when. Part requirements come from the consensus demand plan multiplied by the bill of materials, with safety stock, order-by date and status (Covered, Plan, Order now, Late). If you change the consensus on Demand Review, the needs update. The dashboard shows where to act; purchase orders are created in SAP.
 - **Open POs:** late, unconfirmed and due-soon orders. Shows how many days the stock on hand still covers, and the next step for expediting.
-- **Suppliers:** scorecard with on-time delivery, PPM, actual lead time, PPV, sole-source flag, score and A/B/C rating, plus supplier detail and recent receipts.
+- **Suppliers:** top supplier scorecard with on-time delivery, PPM, actual lead time, PPV, sole-source flag, score and A/B/C rating, plus supplier detail and recent receipts.
 
 - **Settings:** targets for on-time delivery and quality (PPM), plus how each number is calculated.
 

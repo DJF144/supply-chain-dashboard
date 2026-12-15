@@ -398,8 +398,8 @@ details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mon
   <!-- P4 Supplier scorecard -->
   <div id="pg-sup" class="page" role="tabpanel" aria-labelledby="tab-sup" hidden>
     <section class="panel" aria-labelledby="scH">
-      <h2 id="scH">Supplier scorecard</h2>
-      <p class="note">Last 12 months of receipts · score = 50% on-time delivery + 30% quality + 20% price</p>
+      <h2 id="scH">Top supplier scorecard</h2>
+      <p class="note">Top suppliers by spend, one main supplier per commodity group · last 12 months of receipts · score = 50% on-time delivery + 30% quality + 20% price</p>
       <div class="stats" id="supSum"></div>
       <div class="tbl"><table><thead><tr><th class="l">Supplier</th><th class="l">Commodity group</th><th>Spend</th><th>On-time delivery</th><th>Last 3 months</th><th>Quality (PPM)</th><th>Lead time (wks)</th><th>PPV</th><th>Open / late POs</th><th class="c">Source</th><th>Score</th><th class="c">Rating</th></tr></thead><tbody id="supBody"></tbody></table></div>
     </section>
@@ -1345,7 +1345,7 @@ function renderPurch(){
   const late=C.pos.filter(p=>p.late>0),openV=C.pos.reduce((a,p)=>a+p.value,0),now=C.mrp.filter(m=>m.status==='now'||m.status==='late');
   const tr=(a,b)=>isFinite(a)&&isFinite(b)?`<span class="trend ${a>=b?'up':'dn'}">${a>=b?'▲':'▼'} ${pct(a,0)} last 3 mo</span>`:'';
   $('purKpis').innerHTML=
-    kpiCard('Spend (12 months)',kusd(C.tot.spend),`${C.sup.length} suppliers · ${C.coms.length} commodity groups`)+
+    kpiCard('Spend (12 months)',kusd(C.tot.spend),`top ${C.sup.length} suppliers · ${C.coms.length} commodity groups`)+
     kpiCard('Supplier on-time delivery',pct(C.tot.otd),`${C.tot.otd>=PSET.otdT?pill('ok','On target'):pill('bad','Below target')} target ${pct(PSET.otdT,0)} · ${tr(C.tot.otd3,C.tot.otd)}`)+
     kpiCard('Quality',nf.format(Math.round(C.tot.ppm))+' PPM',`${C.tot.ppm<=PSET.ppmT?pill('ok','On target'):pill('bad','Above target')} target ${nf.format(PSET.ppmT)} PPM`)+
     kpiCard('Price variance (PPV)',(C.tot.ppv>0?'+':'')+kusd(C.tot.ppv),`${spct(C.tot.ppvp)} vs. standard price`)+
@@ -1383,7 +1383,7 @@ function renderPo(){const C=PC;
   $('poBody').innerHTML=rows.map(p=>`<tr class="${p.st==='bad'?'hl':''}"><td class="l">${esc(p.po)}</td><td class="l"><b>${esc(p.part)}</b> ${esc(p.desc)}<div class="mdl">${esc(p.supName)}</div></td>${td(dfmt(p.pod))}${td(dfmt(p.due))}${td(n0(p.openQ))}${td(usd(p.value))}${td(p.late?String(p.late):'—')}<td class="c">${p.conf?pill('ok','Yes'):pill('warn','No')}</td>${td(p.covDays==null?'—':n0(p.covDays))}<td class="c">${pill(p.st,lab[p.st])}</td><td class="l" style="white-space:normal;min-width:240px">${esc(p.step)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty l">No purchase orders in this view.</td></tr>';
 }
 function renderSup(){const C=PC,rated=k=>C.sup.filter(s=>s.rating===k).length,wlt=C.sup.reduce((a,s)=>a+s.lt*s.spend,0)/C.tot.spend;
-  $('supSum').innerHTML=`<div><b>${C.sup.length}</b><span>Active suppliers</span></div><div><b>${rated('A')} / ${rated('B')} / ${rated('C')}</b><span>Rated A / B / C</span></div><div><b>${C.sup.filter(s=>s.sole).length}</b><span>Sole-source suppliers</span></div><div><b>${wlt.toFixed(1)} wks</b><span>Avg lead time (spend-weighted)</span></div><div><b>${C.sup.filter(s=>/, (CA|AZ|NV|TX)$/.test(s.loc)).length} / ${C.sup.length}</b><span>US-based suppliers</span></div>`;
+  $('supSum').innerHTML=`<div><b>${C.sup.length}</b><span>Top suppliers</span></div><div><b>${rated('A')} / ${rated('B')} / ${rated('C')}</b><span>Rated A / B / C</span></div><div><b>${C.sup.filter(s=>s.sole).length}</b><span>Sole-source suppliers</span></div><div><b>${wlt.toFixed(1)} wks</b><span>Avg lead time (spend-weighted)</span></div><div><b>${C.sup.filter(s=>/, (CA|AZ|NV|TX)$/.test(s.loc)).length} / ${C.sup.length}</b><span>US-based (top suppliers)</span></div>`;
   $('supBody').innerHTML=C.sup.slice().sort((a,b)=>b.spend-a.spend).map(s=>`<tr data-sup="${s.id}" style="cursor:pointer"><td class="l"><b>${esc(s.name)}</b><div class="mdl">${esc(s.loc)}</div></td><td class="l">${esc(s.com)}</td>${td(kusd(s.spend))}<td class="num">${s.otd>=PSET.otdT?pct(s.otd):pill(s.otd>=PSET.otdT-.07?'warn':'bad',pct(s.otd))}</td><td class="num"><span class="trend ${s.otd3>=s.otd?'up':'dn'}">${s.otd3>=s.otd?'▲':'▼'}</span> ${pct(s.otd3)}</td><td class="num">${s.ppm<=PSET.ppmT?nf.format(Math.round(s.ppm)):pill(s.ppm<=PSET.ppmT*2?'warn':'bad',nf.format(Math.round(s.ppm)))}</td>${td(s.lt.toFixed(1))}${td(spct(s.ppvp))}${td(s.open+' / '+(s.lateN?`<b style="color:var(--bad)">${s.lateN}</b>`:'0'))}<td class="c">${s.sole?pill('warn','Sole source'):'Multi'}</td>${td(s.score)}<td class="c">${pill(s.rating==='A'?'ok':s.rating==='B'?'warn':'bad',s.rating==='A'?'A · Preferred':s.rating==='B'?'B · Approved':'C · Improve')}</td></tr>`).join('');
   if(!C.sup.find(s=>s.id===PUI.sup))PUI.sup=C.sup[0].id;
   $('supSel').innerHTML=C.sup.map(s=>`<option value="${s.id}"${s.id===PUI.sup?' selected':''}>${esc(s.name)}</option>`).join('');
