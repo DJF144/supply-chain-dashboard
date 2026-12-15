@@ -259,6 +259,15 @@ td.l,th.l{text-align:left!important}
 .modsw button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #purStatus{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pbars .t i.mid{background:#E8A33D}
+details.wu{margin-top:2px}
+details.wu summary{cursor:pointer;color:var(--blue);font:500 11.5px var(--f-mono);list-style:none;display:inline-flex;align-items:center;gap:4px}
+details.wu summary::-webkit-details-marker{display:none}
+details.wu summary::before{content:'▸';font-size:10px;transition:transform .15s}
+details.wu[open] summary::before{transform:rotate(90deg)}
+details.wu summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:3px}
+details.wu ul{margin:6px 0 4px;padding:8px 10px;list-style:none;background:var(--soft);border-radius:6px;display:grid;gap:3px;font-size:12.5px;white-space:normal}
+details.wu li span{font:600 11.5px var(--f-mono);margin-right:4px}
+details.wu li i{font-style:normal;color:var(--muted);font:500 11.5px var(--f-mono)}
 
 </style></head><body>
 <header class="band">
@@ -1222,7 +1231,7 @@ const PARTS=[
  {id:'P-8002',name:'Phosphate reagent pack',sup:'S08',price:11.8,lt:4,moq:200,bom:per(['AN-PO4'],2)},
  {id:'P-9001',name:'Shipping carton set',sup:'S09',price:1.75,lt:2,moq:2000,bom:per(P_ALL)},
  {id:'P-9101',name:'Screw kit M4, stainless',sup:'S10',price:.55,lt:1,moq:5000,bom:{...per(P_TX),'AS-10':1}}];
-const PUI={mrpF:'All',poF:'All',poSup:'All',sup:'S03'};
+const PUI={mrpF:'All',poF:'All',poSup:'All',sup:'S03',wu:new Set()};
 const PSET={otdT:.95,ppmT:500};
 let PD=null;
 const usd=v=>isFinite(v)?(v<0?'−':'')+'$'+nf.format(Math.round(Math.abs(v))):'—';
@@ -1336,10 +1345,10 @@ function renderPurch(){
   renderMrp();renderPo();renderSup();
 }
 const ST={ok:['ok','Covered'],plan:['warn','Plan'],now:['bad','Order now'],late:['bad','Late: expedite']};
-function renderMrp(){const C=PC,fl=['All','Order now','Plan','Covered'];
+function renderMrp(){const PNAME=new Map(R.series.map(s=>[s.sku,s.product])),C=PC,fl=['All','Order now','Plan','Covered'];
   chips($('mrpFilter'),fl,PUI.mrpF,'mf',v=>v==='All'?'All parts':v+` (${v==='Order now'?C.mrp.filter(m=>m.status==='now'||m.status==='late').length:v==='Plan'?C.mrp.filter(m=>m.status==='plan').length:C.mrp.filter(m=>m.status==='ok').length})`);
   const ord={late:0,now:1,plan:2,ok:3},rows=C.mrp.filter(m=>PUI.mrpF==='All'||(PUI.mrpF==='Order now'?(m.status==='now'||m.status==='late'):PUI.mrpF==='Plan'?m.status==='plan':m.status==='ok')).sort((a,b)=>ord[a.status]-ord[b.status]||(a.orderBy??1e9)-(b.orderBy??1e9));
-  $('mrpBody').innerHTML=rows.map(m=>`<tr class="${m.status==='now'||m.status==='late'?'hl':''}"><td class="l" title="Used in ${esc(m.where.join(', '))}"><b>${esc(m.id)}</b> ${esc(m.name)}<div class="mdl">used in ${m.where.length} product${m.where.length>1?'s':''} · MOQ ${nf.format(m.moq)}</div></td><td class="l">${esc(m.supName)}<div class="mdl">lead time ${m.lt} wks</div></td>${td(n0(m.onHand))}${td(n0(m.openQty))}${td(n0(m.ss))}${td(n0(m.dem))}${td(m.cov>=400?'> 365':n0(m.cov))}${td(m.orderBy?dfmt(m.orderBy):'—')}<td class="c">${pill(ST[m.status][0],ST[m.status][1])}</td><td class="num">${m.qty?n0(m.qty)+`<div class="mdl">${usd(m.value)}</div>`:'—'}</td></tr>`).join('')||'<tr><td colspan="10" class="empty l">No parts in this view.</td></tr>';
+  $('mrpBody').innerHTML=rows.map(m=>`<tr class="${m.status==='now'||m.status==='late'?'hl':''}"><td class="l"><b>${esc(m.id)}</b> ${esc(m.name)}<details class="wu" data-wu="${esc(m.id)}"${PUI.wu.has(m.id)?' open':''}><summary>used in ${m.where.length} product${m.where.length>1?'s':''}</summary><ul>${m.where.map(k=>`<li><span>${esc(k)}</span> ${esc(PNAME.get(k)||k)} <i>× ${m.bom[k]}</i></li>`).join('')}</ul></details><div class="mdl">MOQ ${nf.format(m.moq)}</div></td><td class="l">${esc(m.supName)}<div class="mdl">lead time ${m.lt} wks</div></td>${td(n0(m.onHand))}${td(n0(m.openQty))}${td(n0(m.ss))}${td(n0(m.dem))}${td(m.cov>=400?'> 365':n0(m.cov))}${td(m.orderBy?dfmt(m.orderBy):'—')}<td class="c">${pill(ST[m.status][0],ST[m.status][1])}</td><td class="num">${m.qty?n0(m.qty)+`<div class="mdl">${usd(m.value)}</div>`:'—'}</td></tr>`).join('')||'<tr><td colspan="10" class="empty l">No parts in this view.</td></tr>';
   const fm=R.fut.slice(0,C.mrp[0].req.length);
   $('reqHead').innerHTML=`<tr><th class="l">Part</th><th class="l">Description</th>${fm.map(m=>`<th>${mLabel(m)}</th>`).join('')}<th>Total</th></tr>`;
   $('reqBody').innerHTML=C.mrp.map(m=>`<tr><td class="l">${esc(m.id)}</td><td class="l">${esc(m.name)}</td>${m.req.map(v=>td(n0(Math.round(v)))).join('')}${td(n0(Math.round(sum(m.req))))}</tr>`).join('');
@@ -1371,6 +1380,7 @@ function drawPurch(){if(!PC||!PD.hasBom)return;const C=PC,labels=C.ms.map(mLabel
     const S=C.sup.find(s=>s.id===PUI.sup),roll=S.monthly.map((_,i)=>{const l=S.rec.filter(x=>x.i<=i&&x.i>i-3);return i<2||!l.length?null:l.filter(x=>x.delay<=0).length/l.length;}),mn=Math.min(.7,...roll.filter(v=>v!=null))-.05;
     lineChart($('supTrend'),{labels,series:[{values:roll,color:'var(--blue)',end:true},{values:labels.map(()=>PSET.otdT),color:'var(--red)',dash:true}],yMin:Math.floor(mn*20)/20,yMax:1,fmt:v=>pct(v,0),tipFmt:i=>`${labels[i]}<br>On-time, last 3 months <b>${pct(roll[i])}</b>`});}
 }
+$('mrpBody').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.wu)return;d.open?PUI.wu.add(d.dataset.wu):PUI.wu.delete(d.dataset.wu);},true);
 $('mrpFilter').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;PUI.mrpF=b.dataset.mf;renderMrp();});
 $('poFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;PUI.poF=b.dataset.pf;renderPo();});
 $('poSup').addEventListener('change',e=>{PUI.poSup=e.target.value;renderPo();});
