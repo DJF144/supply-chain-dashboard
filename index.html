@@ -301,6 +301,10 @@ tr.kov td{background:rgba(0,158,224,.07)}
 .ktbl td.l{white-space:normal;font-size:12.5px}.ktbl td.l .mdl{white-space:normal}
 .ktbl th{font-size:10.5px}
 .ktbl th{position:static!important;top:auto!important}
+.khrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 6px}
+.btn-xs{padding:4px 10px;font-size:12px}
+.btn-xs:disabled{opacity:.45;cursor:default}
+#pg-str .grid2{align-items:stretch}
 
 </style></head><body>
 <header class="band">
@@ -1547,7 +1551,7 @@ function renderStrategy(){KR=kraljic();const lv=KS.level,sel=g=>!PUI.coms.size||
   else{$('krHead').innerHTML='<tr><th class="l">Supplier</th><th>Spend</th><th>Share</th><th>On-time</th><th>PPM</th><th>Rating</th><th>Supply risk</th><th class="c">Quadrant</th><th class="l">Suggested action</th></tr>';
     $('krBody').innerHTML=KR.map(g=>{const s=g.sup;return `<tr data-ksel="${esc(g.id)}" class="${KS.sel===g.id?'ksel':''}" style="cursor:pointer;${sel(g)?'':'opacity:.45'}"><td class="l"><b>${esc(g.name)}</b><div class="mdl">${esc(g.com)}</div></td>${td(kusd(g.spend))}${td(pct(g.share,0))}${td(pct(s.otd,0))}${td(nf.format(Math.round(s.ppm)))}<td class="num">${pill(s.rating==='A'?'ok':s.rating==='B'?'warn':'bad',s.rating)}</td>${kRiskTd(g)}<td class="c">${qp(g)}</td><td class="l" style="white-space:normal;min-width:220px">${g.perf?`<b>${esc(g.perf)}</b><br>`:''}${esc(KQ.sup[g.q][2])}</td></tr>`;}).join('');}
   if(!KR.find(g=>g.id===KS.sel))KS.sel=KR[0].id;renderKDetail();}
-function kRiskTd(g){return `<td class="num"><b>${g.r}</b>${g.nov?`<div class="mdl" title="${esc(KS.note[g.id]||'')}">✎ manual · data ${g.rd}</div>`:''}</td>`;}
+function kRiskTd(g){return `<td class="num"><b>${g.r}</b>${g.nov?`<div class="mdl">✎ manual · data ${g.rd}</div>`:''}</td>`;}
 function renderKDetail(){const g=KR.find(x=>x.id===KS.sel);if(!g){$('krDetail').innerHTML='';return;}const Q=KQ[KS.level][g.q],ov=KS.ov[g.id]||{};
   const rows=KF.map(f=>{const sg=g.c[f.k][0],m=ov[f.k],use=m||sg,w=Math.round(f.w*KS.w[f.k]);
     return `<tr class="${m?'kov':''}"><td class="l"><b>${f.n}</b><div class="mdl">${esc(g.c[f.k][1])} · ${f.src==='data'?'data':f.src==='estimate'?'estimate':'enter'}</div></td><td class="num">${w}</td><td class="c"><span class="kr kr${sg}">${sg}</span></td>
@@ -1556,21 +1560,22 @@ function renderKDetail(){const g=KR.find(x=>x.id===KS.sel);if(!g){$('krDetail').
     <div class="stats" style="margin:10px 0"><div><b>${g.r}</b><span>Supply risk${g.nov?` · data ${g.rd}`:''}</span></div><div><b>${kusd(g.spend)}</b><span>Spend · ${pct(g.share,0)}</span></div>`;
   if(g.sup){const s=g.sup;head+=`<div><b>${pct(s.otd,0)}</b><span>On-time · 3 mo ${pct(s.otd3,0)}</span></div><div><b>${nf.format(Math.round(s.ppm))}</b><span>PPM · rating ${s.rating}</span></div></div>`;}
   else head+=`<div><b>${g.ss.length}</b><span>Suppliers</span></div></div><p class="note" style="margin:0 0 6px">${esc(g.ss.map(s=>s.name).join(', '))}</p>`;
-  $('krDetail').innerHTML=head+`<h3 class="kh3">Risk rating · 1 low to 5 high</h3><div class="tbl compact ktbl"><table><thead><tr><th class="l">Criterion</th><th>Weight</th><th class="c">Suggested</th><th class="c">Your rating</th><th class="c">Used</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <label class="knote"><span>Reason for your ratings</span><textarea id="kNote" rows="2" placeholder="e.g. molds owned by us, 4-month requalification">${esc(KS.note[g.id]||'')}</textarea></label>
-    <div class="bar" style="margin:6px 0 0"><button type="button" class="btn btn-outline" id="kClear1"${g.nov?'':' disabled'}>Use suggested ratings</button></div>
+  const rl=KS.level==='com'?'commodity group':'supplier';
+  $('krDetail').innerHTML=head+`<div class="khrow"><h3 class="kh3" style="margin:0">Risk rating · 1 low to 5 high</h3><button type="button" class="btn btn-outline btn-xs" id="kClear1"${g.nov?'':' disabled'} title="Remove your ratings for this ${rl} only">Reset this ${rl}</button></div><div class="tbl compact ktbl"><table><thead><tr><th class="l">Criterion</th><th>Weight</th><th class="c">Suggested</th><th class="c">Your rating</th><th class="c">Used</th></tr></thead><tbody>${rows}</tbody></table></div>
     <h3 class="kh3">Suggested action</h3><p style="margin:0">${g.perf?`<b>${esc(g.perf)}</b><br>`:''}${esc(Q[2])}</p>`;
   $('kdH').textContent=KS.level==='com'?'Commodity group detail':'Supplier evaluation';}
 $('krDetail').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.kov){const id=KS.sel,v=+t.value;KS.ov[id]=KS.ov[id]||{};if(v)KS.ov[id][t.dataset.kov]=v;else delete KS.ov[id][t.dataset.kov];if(!Object.keys(KS.ov[id]).length)delete KS.ov[id];kSave();renderStrategy();drawKraljic();}
-  else if(t.id==='kNote'){const v=t.value.trim();if(v)KS.note[KS.sel]=v;else delete KS.note[KS.sel];kSave();renderStrategy();}});
+});
 $('krDetail').addEventListener('click',e=>{if(e.target.id!=='kClear1')return;delete KS.ov[KS.sel];kSave();renderStrategy();drawKraljic();});
-function drawKraljic(){if(!KR)return;const box=$('krChart'),W=Math.max(320,box.clientWidth||700),H=Math.round(Math.min(600,Math.max(470,W*.8))),L=48,Rm=26,T=14,B=42,PAD=26;
+function drawKraljic(){if(!KR)return;const box=$('krChart'),W=Math.max(320,box.clientWidth||700),cp=box.closest('.panel'),dp=$('krDetail').closest('.panel'),side=dp&&cp&&Math.abs(dp.getBoundingClientRect().top-cp.getBoundingClientRect().top)<5;
+  box.innerHTML='';const avail=side?dp.getBoundingClientRect().height-(box.getBoundingClientRect().top-cp.getBoundingClientRect().top)-parseFloat(getComputedStyle(cp).paddingBottom||20):0;
+  const H=Math.round(side?Math.max(420,avail):Math.min(600,Math.max(420,W*.8))),L=48,Rm=26,T=14,B=42,PAD=26;
   const lo=Math.log10(3e3),hi=Math.log10(6e6),x=v=>L+(Math.log10(Math.max(v,3e3))-lo)/(hi-lo)*(W-L-Rm),y=v=>T+PAD+(1-v/100)*(H-T-PAD-B);
   const tot=KR.reduce((a,g)=>a+g.spend,0),xs=x(tot*KS.xs),ys=y(KS.ys),sel=g=>!PUI.coms.size||PUI.coms.has(g.com),maxS=Math.max(...KR.map(g=>g.spend));
-  let g='';const quad=(x0,y0,x1,y1,c,label,sub,ax)=>{g+=`<rect x="${x0}" y="${y0}" width="${Math.max(0,x1-x0)}" height="${Math.max(0,y1-y0)}" fill="${c}" opacity=".07"/><text x="${ax==='l'?x0+8:x1-8}" y="${y0+18}" text-anchor="${ax==='l'?'start':'end'}" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--f-display)">${label}</text><text x="${ax==='l'?x0+8:x1-8}" y="${y0+33}" text-anchor="${ax==='l'?'start':'end'}" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${sub}</text>`;};
+  let g='';const quad=(x0,y0,x1,y1,c,label,sub,ax,bot)=>{const ty=bot?y1-24:y0+18;g+=`<rect x="${x0}" y="${y0}" width="${Math.max(0,x1-x0)}" height="${Math.max(0,y1-y0)}" fill="${c}" opacity=".07"/><text x="${ax==='l'?x0+8:x1-8}" y="${ty}" text-anchor="${ax==='l'?'start':'end'}" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--f-display)">${label}</text><text x="${ax==='l'?x0+8:x1-8}" y="${ty+15}" text-anchor="${ax==='l'?'start':'end'}" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${sub}</text>`;};
   const sub=KS.level==='com'?['secure supply','partnership','simplify','use buying power']:['secure','partner','simplify','leverage'];
-  quad(L,T,xs,ys,'var(--warn)','Bottleneck',sub[0],'l');quad(xs,T,W-Rm,ys,'var(--bad)','Strategic',sub[1],'r');quad(L,ys,xs,H-B,'var(--muted)','Non-critical',sub[2],'l');quad(xs,ys,W-Rm,H-B,'var(--ok)','Leverage',sub[3],'r');
+  quad(L,T,xs,ys,'var(--warn)','Bottleneck',sub[0],'l');quad(xs,T,W-Rm,ys,'var(--bad)','Strategic',sub[1],'r');quad(L,ys,xs,H-B,'var(--muted)','Non-critical',sub[2],'l',1);quad(xs,ys,W-Rm,H-B,'var(--ok)','Leverage',sub[3],'r',1);
   g+=`<line x1="${xs}" x2="${xs}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="${L}" x2="${W-Rm}" y1="${ys}" y2="${ys}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
   [1e4,1e5,1e6].concat(W>560?[3e4,3e5,3e6]:[]).forEach(v=>{g+=`<text x="${x(v)}" y="${H-B+17}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${kusd(v)}</text>`;});
   [0,25,50,75,100].forEach(v=>{g+=`<text x="${L-7}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${v}</text>`;});
@@ -1579,13 +1584,15 @@ function drawKraljic(){if(!KR)return;const box=$('krChart'),W=Math.max(320,box.c
   pts.forEach(p=>{const col=p.k.q==='str'?'var(--bad)':p.k.q==='lev'?'var(--ok)':p.k.q==='bot'?'var(--warn)':'var(--muted)',on=KS.sel===p.k.id;
     g+=`<g opacity="${sel(p.k)?1:.3}" data-ksel="${esc(p.k.id)}" style="cursor:pointer"><circle cx="${p.cx}" cy="${p.cy}" r="${p.rad+6}" fill="transparent"/><circle cx="${p.cx}" cy="${p.cy}" r="${p.rad}" fill="${col}" fill-opacity="${on?.55:.25}" stroke="${on?'var(--ink)':col}" stroke-width="${on?2.5:1.5}"><title>${esc(p.k.name)} · ${kusd(p.k.spend)} · risk ${p.k.r}</title></circle></g>`;});
   const obs=pts.map(p=>({x0:p.cx-p.rad,x1:p.cx+p.rad,y0:p.cy-p.rad,y1:p.cy+p.rad,own:p}));
+  obs.push({x0:L,x1:L+115,y0:T,y1:T+38},{x0:W-Rm-115,x1:W-Rm,y0:T,y1:T+38},{x0:L,x1:L+115,y0:H-B-42,y1:H-B},{x0:W-Rm-120,x1:W-Rm,y0:H-B-42,y1:H-B});
   const over=(a,b)=>!(a.x1<b.x0||a.x0>b.x1||a.y1<b.y0||a.y0>b.y1);
   pts.slice().sort((a,b)=>b.k.spend-a.k.spend).forEach(p=>{const lab=KS.level==='com'?p.k.name.replace(/ \(.*\)/,''):p.k.name.split(' ').slice(0,2).join(' '),w=lab.length*6.5,h=12,r=p.rad;
-    const cand=[];for(const dy of [0,-13,13,-26,26]){cand.push(['start',p.cx+r+4,p.cy+4+dy]);cand.push(['end',p.cx-r-4,p.cy+4+dy]);}
+    const cand=[];for(const dy of [0,-13,13,-26,26,-39,39]){cand.push(['start',p.cx+r+4,p.cy+4+dy]);cand.push(['end',p.cx-r-4,p.cy+4+dy]);}
     cand.push(['middle',p.cx,p.cy-r-5],['middle',p.cx,p.cy+r+13]);
     const box=([an,x,y])=>({x0:an==='start'?x:an==='end'?x-w:x-w/2,x1:an==='start'?x+w:an==='end'?x:x+w/2,y0:y-h+2,y1:y+2});
     const fits=c=>{const bb=box(c);return bb.x0>=L+2&&bb.x1<=W-2&&bb.y0>=T&&bb.y1<=H-B;};
-    let pick=cand.find(c=>fits(c)&&!obs.some(o=>o.own!==p&&over(box(c),o)))||cand.find(fits)||cand[0];
+    const ov=c=>{const bb=box(c);return obs.filter(o=>o.own!==p).reduce((s,o)=>s+Math.max(0,Math.min(bb.x1,o.x1)-Math.max(bb.x0,o.x0))*Math.max(0,Math.min(bb.y1,o.y1)-Math.max(bb.y0,o.y0)),0);};
+    const fc=cand.filter(fits);let pick=fc.find(c=>!ov(c))||fc.sort((a,b)=>ov(a)-ov(b))[0]||cand[0];
     obs.push({...box(pick),own:p});
     g+=`<text x="${pick[1]}" y="${pick[2]}" text-anchor="${pick[0]}" font-size="11" fill="var(--ink)" opacity="${sel(p.k)?1:.35}" style="pointer-events:none;paint-order:stroke" stroke="var(--panel)" stroke-width="3">${esc(lab)}</text>`;});
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kraljic matrix">${g}</svg>`;}
@@ -1594,7 +1601,7 @@ $('krLevel').addEventListener('click',e=>{const b=e.target.closest('[data-kl]');
 $('krWeights').addEventListener('input',e=>{const i=e.target;if(i.dataset.kw){const f=KF.find(x=>x.k===i.dataset.kw);KS.w[f.k]=+i.value/f.w;}else if(i.dataset.kx)KS.xs=+i.value;else if(i.dataset.ky)KS.ys=+i.value;else return;
   i.nextElementSibling.textContent=i.dataset.kw?i.value:i.dataset.kx?pct(+i.value,0):i.value;
   renderStrategy();drawKraljic();});
-$('krClearAll').addEventListener('click',()=>{KS.ov={};KS.note={};kSave();kRefresh();});
+$('krClearAll').addEventListener('click',()=>{KS.ov={};kSave();kRefresh();});
 $('krReset').addEventListener('click',()=>{KS.w={...KDEF.w};KS.xs=KDEF.xs;KS.ys=KDEF.ys;KS.rebuild=true;kRefresh();});
 $('krChart').addEventListener('click',e=>{const t=e.target.closest('[data-ksel]');if(!t)return;KS.sel=t.dataset.ksel;renderStrategy();drawKraljic();});
 $('krBody').addEventListener('click',e=>{const t=e.target.closest('[data-ksel]');if(!t)return;KS.sel=t.dataset.ksel;renderStrategy();drawKraljic();});
