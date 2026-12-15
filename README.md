@@ -1,26 +1,27 @@
-# Supply Chain Dashboard
+# Supply Chain Dashboard · Liquid Analysis
 
-Starts with the **Purchasing** module (a Demand Planning module will follow): a buyer's dashboard for a liquid analysis instrument plant built as a portfolio project for a Senior Buyer role.
+Live: https://djf144.github.io/supply-chain-dashboard/
 
-**Live app:** https://djf144.github.io/supply-chain-dashboard/
+A portfolio demo that connects demand planning and purchasing for a maker of liquid analysis instruments (pH, conductivity, oxygen, turbidity and chlorine sensors, transmitters, analyzers and consumables). All products, suppliers and figures are fictional. It is not affiliated with any manufacturer.
 
-## Pages
+## Demand planning
 
-| Page | What it shows | Where the data would come from |
-| --- | --- | --- |
-| Supplier Scorecard | On-time delivery, quality (PPM), lead time, spend, PPV and an A/B/C rating per supplier | SAP purchase orders (ME21N/ME2L), goods receipts (MIGO), quality rejections |
-| Open POs & Expediting | Overdue and due-soon orders, missing order confirmations, next action | SAP open PO reports (ME2L/ME2M), confirmations from Jaggaer |
-| Quote Comparison (TCO) | Four quotes compared on total cost of ownership incl. tariffs, freight and tooling, with adjustable scoring weights | RFQ results from Jaggaer |
-| Kanban Review | Bin status, coverage in days, late replenishments and recommended number of bins | SAP Kanban control cycles (PK13N) |
+Overview, Forecast, Accuracy, Exceptions, Inventory and Demand Review. This part covers:
 
-## Key formulas
+- three forecast models: moving average + seasonality, Holt-Winters and seasonal naive
+- MAPE, WMAPE, bias and forecast value added
+- ABC/XYZ segmentation
+- safety stock and reorder points
+- a consensus planning view
+- Excel import on the Data page
 
-- **On-time delivery** = lines received on or before the promised date / all lines received
-- **PPM** = rejected parts / parts received x 1,000,000
-- **PPV** = (actual price - standard price) x quantity
-- **TCO (year one)** = unit price x volume + tariff + freight + tooling
-- **Recommended Kanban bins** = daily usage x lead time x 1.2 / bin size, rounded up, + 1
+## Purchasing
 
-## Notes
+- **Purchasing:** spend, supplier on-time delivery, quality (PPM), purchase price variance, open POs, and today's actions.
+- **MRP:** purchase proposals. Part requirements come from the consensus demand plan multiplied by the bill of materials. Each proposal shows the safety stock, the order-by date and a Create PO button. If you change the consensus on Demand Review, the proposals update.
+- **Open POs:** late, unconfirmed and due-soon orders. Shows how many days the stock on hand still covers, and the next step for expediting.
+- **Suppliers:** scorecard with on-time delivery, PPM, actual lead time, PPV, sole-source flag, score and A/B/C rating, plus supplier detail and recent receipts.
 
-Single-file web app (HTML, CSS, JavaScript, Chart.js). All suppliers, parts, prices and orders are fictional sample data. Independent project by David Fulton, built with Claude.
+Purchasing targets (on-time delivery, PPM) can be changed on the Settings page.
+
+Built by David Fulton.
