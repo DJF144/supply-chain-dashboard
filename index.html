@@ -229,7 +229,6 @@ a.btn{text-decoration:none;display:inline-block}
 .stats span{font:500 11px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 ul.issues{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}
 /* purchasing module */
-.tabsep{flex:none;width:1px;align-self:center;height:18px;background:rgba(255,255,255,.3);margin:0 12px 0 0}
 .btn-sm{font:600 12px var(--f-body);border-radius:6px;padding:4px 10px;cursor:pointer;border:1px solid var(--blue);background:var(--panel);color:var(--blue)}
 .btn-sm:hover{background:var(--blue);color:#fff}
 .btn-sm:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -253,10 +252,17 @@ td.l,th.l{text-align:left!important}
 .pbars .t b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 .pbars .t i.lo{background:var(--bad)}
 
+.hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.modsw{display:inline-flex;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:3px;gap:3px}
+.modsw button{font:600 13.5px var(--f-body);color:var(--navy-ink);background:transparent;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;opacity:.8}
+.modsw button[aria-pressed="true"]{background:var(--blue);color:#fff;opacity:1}
+.modsw button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#purStatus{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 </style></head><body>
 <header class="band">
   <div class="wrap" style="padding-block:20px 0;display:block">
-    <h1 class="ctx-title">Supply Chain <span class="sep">/</span> Liquid Analysis · North America</h1>
+    <div class="hrow"><h1 class="ctx-title"><span id="ctxMod">Demand Planning</span> <span class="sep">/</span> Liquid Analysis · North America</h1><div class="modsw" role="group" aria-label="Section"><button type="button" data-sw="dp" aria-pressed="true">Demand Planning</button><button type="button" data-sw="pr" aria-pressed="false">Procurement</button></div></div>
     <nav class="tabs" role="tablist" aria-label="Pages">
       <button type="button" class="tab" role="tab" id="tab-dash" aria-controls="pg-dash" aria-selected="true">Overview</button>
       <button type="button" class="tab" role="tab" id="tab-sf" aria-controls="pg-sf" aria-selected="false">Forecast</button>
@@ -264,14 +270,13 @@ td.l,th.l{text-align:left!important}
       <button type="button" class="tab" role="tab" id="tab-ex" aria-controls="pg-ex" aria-selected="false">Exceptions</button>
       <button type="button" class="tab" role="tab" id="tab-inv" aria-controls="pg-inv" aria-selected="false">Inventory</button>
       <button type="button" class="tab" role="tab" id="tab-cons" aria-controls="pg-cons" aria-selected="false">Demand Review</button>
-      <span class="tabsep" aria-hidden="true"></span>
-      <button type="button" class="tab" role="tab" id="tab-pur" aria-controls="pg-pur" aria-selected="false">Purchasing</button>
-      <button type="button" class="tab" role="tab" id="tab-mrp" aria-controls="pg-mrp" aria-selected="false">MRP</button>
-      <button type="button" class="tab" role="tab" id="tab-po" aria-controls="pg-po" aria-selected="false">Open POs</button>
-      <button type="button" class="tab" role="tab" id="tab-sup" aria-controls="pg-sup" aria-selected="false">Suppliers</button>
-      <span class="tabsep" aria-hidden="true"></span>
       <button type="button" class="tab" role="tab" id="tab-data" aria-controls="pg-data" aria-selected="false">Data</button>
       <button type="button" class="tab" role="tab" id="tab-set" aria-controls="pg-set" aria-selected="false">Settings</button>
+      <button type="button" class="tab" role="tab" id="tab-pur" aria-controls="pg-pur" aria-selected="false" data-mod="pr" hidden>Overview</button>
+      <button type="button" class="tab" role="tab" id="tab-mrp" aria-controls="pg-mrp" aria-selected="false" data-mod="pr" hidden>MRP</button>
+      <button type="button" class="tab" role="tab" id="tab-po" aria-controls="pg-po" aria-selected="false" data-mod="pr" hidden>Open POs</button>
+      <button type="button" class="tab" role="tab" id="tab-sup" aria-controls="pg-sup" aria-selected="false" data-mod="pr" hidden>Suppliers</button>
+      <button type="button" class="tab" role="tab" id="tab-pset" aria-controls="pg-pset" aria-selected="false" data-mod="pr" hidden>Settings</button>
     </nav>
   </div>
 </header>
@@ -313,7 +318,7 @@ td.l,th.l{text-align:left!important}
     </div>
   </div>
 
-  <!-- P1 Purchasing overview -->
+  <!-- P1 Procurement overview -->
   <div id="pg-pur" class="page" role="tabpanel" aria-labelledby="tab-pur" hidden>
     <div class="pbar"><span class="flabel">As of</span><span class="pfix" id="purToday"></span><span class="prange" id="purRange"></span></div>
     <section class="kpis" aria-label="Purchasing key figures" id="purKpis"></section>
@@ -323,6 +328,8 @@ td.l,th.l{text-align:left!important}
         <p class="note">Share of receipts delivered on or before the confirmed date, by month</p>
         <div class="chart" id="otdChart"></div>
         <div class="legend"><span><i class="sw" style="border-color:var(--blue)"></i>On-time delivery</span><span><i class="sw dash" style="border-color:var(--red)"></i>Target</span></div>
+        <h2 style="margin-top:22px">Status at a glance</h2>
+        <div class="stats" id="purStatus" style="margin:8px 0 0"></div>
       </section>
       <section class="panel" aria-labelledby="todoH">
         <h2 id="todoH">Today's actions</h2>
@@ -396,6 +403,9 @@ td.l,th.l{text-align:left!important}
       <div class="tbl compact"><table><thead><tr><th style="text-align:left">PO</th><th style="text-align:left">Part</th><th>Confirmed date</th><th>Received</th><th>Days late</th><th>Qty</th><th>Rejected</th><th>Price paid</th><th>Standard price</th></tr></thead><tbody id="rcBody"></tbody></table></div>
     </section>
   </div>
+
+  <!-- P5 Procurement settings -->
+  <div id="pg-pset" class="page" role="tabpanel" aria-labelledby="tab-pset" hidden></div>
 
   <!-- 01 Data -->
   <div id="pg-data" class="page" role="tabpanel" aria-labelledby="tab-data" hidden>
@@ -1315,6 +1325,8 @@ function renderPurch(){
   late.filter(p=>p.st!=='bad').forEach(p=>acts.push({sev:2,t:`Follow up PO ${p.po} · ${p.desc}`,d:`${p.supName} · ${p.late} days late`,v:nf.format(p.openQ),u:'open qty'}));
   C.pos.filter(p=>!p.conf&&!p.late).forEach(p=>acts.push({sev:3,t:`Get confirmation for PO ${p.po}`,d:`${p.supName} · due ${dfmt(p.due)}`,v:nf.format(p.openQ),u:'open qty'}));
   $('purActions').innerHTML=acts.slice(0,6).map(a=>`<div class="act"><span class="tag" style="background:${a.sev===0?'var(--bad)':a.sev===1?'var(--red)':'var(--warn)'}"></span><div><b>${esc(a.t)}</b><div class="mut">${esc(a.d)}</div></div><div style="text-align:right"><b style="font:500 20px var(--f-display)">${a.v}</b><div class="mut" style="font:500 11px var(--f-mono)">${a.u}</div></div></div>`).join('')+(acts.length>6?`<p class="note" style="margin:4px 0 0">+ ${acts.length-6} more on MRP and Open POs</p>`:'')||'<p class="empty">Nothing urgent today.</p>';
+  const cnt=f=>C.mrp.filter(f).length,rated=k=>C.sup.filter(s=>s.rating===k).length;
+  $('purStatus').innerHTML=`<div><b style="color:var(--bad)">${cnt(m=>m.status==='now'||m.status==='late')}</b><span>Parts to order now</span></div><div><b>${cnt(m=>m.status==='plan')}</b><span>Orders to plan</span></div><div><b>${cnt(m=>m.status==='ok')}</b><span>Parts covered</span></div><div><b style="color:var(--bad)">${C.pos.filter(p=>p.st==='bad').length}</b><span>Line-down risks</span></div><div><b>${rated('A')} / ${rated('B')} / ${rated('C')}</b><span>Suppliers A / B / C</span></div><div><b>${C.sup.filter(s=>s.sole).length}</b><span>Sole-source suppliers</span></div>`;
   const mx=Math.max(...C.coms.map(c=>c.spend));
   $('spendBars').innerHTML=C.coms.map(c=>`<div class="r"><span>${esc(c.com)}</span><span class="t"><i style="width:${(c.spend/mx*100).toFixed(1)}%"></i></span><span class="v">${kusd(c.spend)}<small>${pct(c.spend/C.tot.spend,0)}</small></span></div>`).join('');
   $('ppvBody').innerHTML=C.coms.map(c=>`<tr><td class="l">${esc(c.com)}</td>${td(kusd(c.spend))}${td((c.ppv>0?'+':'')+kusd(c.ppv))}<td class="num">${Math.abs(c.ppvp)>.03?pill(c.ppvp>0?'bad':'ok',spct(c.ppvp)):spct(c.ppvp)}</td><td class="l" style="white-space:normal;color:var(--muted)">${esc(c.note)}</td></tr>`).join('')+
@@ -1365,15 +1377,30 @@ $('poFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]')
 $('poSup').addEventListener('change',e=>{PUI.poSup=e.target.value;renderPo();});
 $('supSel').addEventListener('change',e=>{PUI.sup=e.target.value;renderSup();drawPurch();});
 $('supBody').addEventListener('click',e=>{const r=e.target.closest('[data-sup]');if(!r)return;PUI.sup=r.dataset.sup;renderSup();drawPurch();$('supSel').scrollIntoView({behavior:'smooth',block:'center'});});
-// purchasing targets on the Settings page
-(function(){const sec=document.createElement('section');sec.className='panel';sec.setAttribute('aria-labelledby','set4H');
-  sec.innerHTML=`<h2 id="set4H">Purchasing targets</h2><div class="controls"><div class="ctl"><label for="otdT">Supplier on-time delivery target (%)</label><input type="number" id="otdT" min="50" max="100" step="1" value="95"><span class="help">Receipt on or before the confirmed date</span></div><div class="ctl"><label for="ppmT">Quality target (PPM)</label><input type="number" id="ppmT" min="1" max="10000" step="10" value="500"><span class="help">Rejected parts per million received</span></div></div>`;
-  const pg=$('pg-set'),g=pg.querySelector('.grid2');pg.insertBefore(sec,g);
+// procurement settings page
+(function(){const pg=$('pg-pset');
+  pg.innerHTML=`<section class="panel" aria-labelledby="set4H"><h2 id="set4H">Procurement targets</h2><div class="controls"><div class="ctl"><label for="otdT">Supplier on-time delivery target (%)</label><input type="number" id="otdT" min="50" max="100" step="1" value="95"><span class="help">Receipt on or before the confirmed date</span></div><div class="ctl"><label for="ppmT">Quality target (PPM)</label><input type="number" id="ppmT" min="1" max="10000" step="10" value="500"><span class="help">Rejected parts per million received</span></div></div></section>
+  <section class="panel" aria-labelledby="set5H"><h2 id="set5H">How the numbers are calculated</h2><ul class="issues">
+  <li><b>On-time delivery</b> = receipts on or before the confirmed date ÷ all receipts.</li>
+  <li><b>Quality (PPM)</b> = rejected parts ÷ parts received × 1,000,000.</li>
+  <li><b>Purchase price variance</b> = (price paid − standard price) × quantity. Positive means we paid more than standard.</li>
+  <li><b>Part requirements</b> = consensus demand plan × bill of materials (quantity per finished product).</li>
+  <li><b>Safety stock</b> = z × standard deviation of monthly usage × √(lead time in months), with the service level from Demand Planning settings.</li>
+  <li><b>Order by</b> = date stock would fall below safety stock − lead time.</li>
+  <li><b>Supplier score</b> = 50% on-time delivery + 30% quality + 20% price. A ≥ 85 · B ≥ 75 · C below 75.</li></ul></section>`;
   $('otdT').addEventListener('change',e=>{const v=+e.target.value;if(v>0&&v<=100){PSET.otdT=v/100;renderPurch();draw();}});
   $('ppmT').addEventListener('change',e=>{const v=+e.target.value;if(v>0){PSET.ppmT=v;renderPurch();draw();}});})();
+// two sections: Demand Planning and Procurement
+const PR_PAGES=['pur','mrp','po','sup','pset'],LASTP={dp:'dash',pr:'pur'};
+function modSync(t){const m=PR_PAGES.includes(t)?'pr':'dp';LASTP[m]=t;
+  document.querySelectorAll('nav.tabs .tab').forEach(b=>{b.hidden=(b.dataset.mod||'dp')!==m;});
+  document.querySelectorAll('.modsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sw===m));
+  $('ctxMod').textContent=m==='pr'?'Procurement':'Demand Planning';}
+document.querySelectorAll('.modsw button').forEach(b=>b.addEventListener('click',()=>showTab(LASTP[b.dataset.sw])));
+modSync('dash');
 
-const PAGES=['dash','sf','acc','ex','inv','cons','pur','mrp','po','sup','data','set'];
-function showTab(t){PAGE=t;try{history.replaceState(null,'',t==='dash'?location.pathname+location.search:'#'+t);}catch(e){}PAGES.forEach(p=>{$('pg-'+p).hidden=p!==t;$('tab-'+p).setAttribute('aria-selected',p===t);});draw();}
+const PAGES=['dash','sf','acc','ex','inv','cons','data','set','pur','mrp','po','sup','pset'];
+function showTab(t){PAGE=t;modSync(t);try{history.replaceState(null,'',t==='dash'?location.pathname+location.search:'#'+t);}catch(e){}PAGES.forEach(p=>{$('pg-'+p).hidden=p!==t;$('tab-'+p).setAttribute('aria-selected',p===t);});draw();}
 PAGES.forEach(p=>$('tab-'+p).addEventListener('click',()=>showTab(p)));
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'dash';if(PAGES.includes(h)&&h!==PAGE)showTab(h);});
 const num=(id,f)=>$(id).addEventListener('change',e=>{const v=+e.target.value;if(isFinite(v)&&v>0){f(v);render();}});
