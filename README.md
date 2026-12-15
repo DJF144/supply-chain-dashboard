@@ -26,7 +26,7 @@ A **My commodities** filter at the top lets a buyer show only their own commodit
 - **Open POs:** late, unconfirmed and due-soon orders. Shows how many days the stock on hand still covers, and the next step for expediting.
 - **Suppliers:** top supplier scorecard with on-time delivery, PPM, actual lead time, PPV, sole-source flag, score and A/B/C rating, plus supplier detail and recent receipts.
 
-- **Strategy:** Kraljic matrix (profit impact vertical, supply risk horizontal). Start positions are suggested from data; buyers drag each commodity group or supplier to where they judge it, as Kraljic (1983) intended. The detail panel lists Kraljic's own factors (volume, share of purchase cost, impact on quality, business growth; availability, number of suppliers, competitive demand, substitution, storage risk). Positions are saved in the browser.
+- **Strategy:** Kraljic matrix (profit impact vertical, supply risk horizontal). Start positions are suggested from data; buyers drag each commodity group to where they judge it, as Kraljic (1983) intended. The detail panel lists Kraljic's own factors (volume, share of purchase cost, impact on quality, business growth; availability, number of suppliers, competitive demand, substitution, storage risk). Positions are saved in the browser.
 - **Settings:** targets for on-time delivery and quality (PPM), plus how each number is calculated.
 
 Built by David Fulton.

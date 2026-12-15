@@ -476,10 +476,7 @@ g.kb{cursor:grab;outline:none}g.kb:active{cursor:grabbing}g.kb:focus-visible .kc
   <!-- P6 Strategy: Kraljic matrix -->
   <div id="pg-str" class="page" role="tabpanel" aria-labelledby="tab-str" hidden>
     <section class="panel" aria-labelledby="kcH">
-      <div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between">
-        <h2 id="kcH" style="margin:0">Kraljic matrix</h2>
-        <div class="filters" id="krLevel" role="group" aria-label="Level" style="margin:0"></div>
-      </div>
+      <h2 id="kcH" style="margin:0">Kraljic matrix · commodity groups</h2>
       <p class="note" id="krNote" style="margin:6px 0 0"></p>
     </section>
     <div class="grid2">
@@ -1556,8 +1553,7 @@ function kraljic(){const keepC=PUI.coms;PUI.coms=new Set();const C=purchCalc();P
     return {...it,sg,r,i,moved:!!own,share:it.spend/tot,q:kq(r,i),prods:used(it.com),perf};}).sort((a,b)=>b.spend-a.spend);}
 const kPill=g=>{const Q=KQ[KS.level][g.q];return Q[1]?pill(Q[1],Q[0]):`<span class="pill" style="background:var(--soft);color:var(--muted)">${Q[0]}</span>`;};
 function renderStrategy(){KR=kraljic();const lv=KS.level,sel=g=>!PUI.coms.size||PUI.coms.has(g.com);
-  chips($('krLevel'),['com','sup'],lv,'kl',v=>v==='com'?'Commodity groups':'Suppliers');
-  $('krNote').textContent=lv==='com'?'Which strategy fits each commodity group. Profit impact is vertical, supply risk horizontal (Kraljic 1983).':'Each supplier placed by its profit impact and supply risk, with delivery and quality performance as extra input.';
+  $('krNote').textContent='Which strategy fits each commodity group. Profit impact is vertical, supply risk horizontal (Kraljic 1983). Kraljic is meant for what you buy, not for suppliers: supplier performance is on the Suppliers page.';
   $('krTH').textContent=lv==='com'?'Strategy by commodity group':'Supplier evaluation';
   const pos=g=>`${g.i} / ${g.r}${g.moved?`<div class="mdl">✎ moved · data ${g.sg.imp} / ${g.sg.risk}</div>`:''}`;
   $('krHead').innerHTML=`<tr><th class="l">${lv==='com'?'Commodity group':'Supplier'}</th><th>Spend</th><th>Share</th>${lv==='com'?'<th>Suppliers</th>':'<th>On-time</th><th>PPM</th>'}<th>Impact / risk</th><th class="c">Quadrant</th><th class="l">${lv==='com'?'Suggested strategy':'Suggested action'}</th></tr>`;
@@ -1630,7 +1626,6 @@ function kSet(id,r,i){const g=KR.find(x=>x.id===id);if(!g)return;if(r===g.sg.ris
   box.addEventListener('keydown',e=>{const gEl=e.target.closest('g.kb');if(!gEl)return;const id=gEl.dataset.ksel,k=KR.find(x=>x.id===id);if(!k)return;
     const st=e.shiftKey?10:2,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,st],ArrowDown:[0,-st]}[e.key];
     if(e.key==='Enter'||e.key===' '){e.preventDefault();KS.sel=id;kRefresh();}else if(m){e.preventDefault();KS.sel=id;kSet(id,kclamp(k.r+m[0]),kclamp(k.i+m[1]));kRefresh();const f=box.querySelector(`g.kb[data-ksel="${CSS.escape(id)}"]`);if(f)f.focus({preventScroll:true});}});})();
-$('krLevel').addEventListener('click',e=>{const b=e.target.closest('[data-kl]');if(!b)return;KS.level=b.dataset.kl;KS.sel=null;kRefresh();});
 $('krResetAll').addEventListener('click',()=>{KS.pos={};kSave();kRefresh();});
 $('krDetail').addEventListener('click',e=>{if(e.target.id!=='kReset1')return;delete KS.pos[KS.sel];kSave();kRefresh();});
 $('krBody').addEventListener('click',e=>{const t=e.target.closest('[data-ksel]');if(!t)return;KS.sel=t.dataset.ksel;kRefresh();});
