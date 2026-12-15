@@ -1531,8 +1531,8 @@ function renderKDetail(){const g=KR.find(x=>x.id===KS.sel);if(!g){$('krDetail').
   else body+=`<div><b>${g.ss.length}</b><span>Suppliers</span></div></div><p class="note" style="margin:0 0 6px">Suppliers: ${esc(g.ss.map(s=>s.name).join(', '))}</p>`;
   body+=`<h3 class="kh3">Why this risk score</h3>${fs}<h3 class="kh3">Suggested action</h3><p style="margin:0">${g.perf?`<b>${esc(g.perf)}</b><br>`:''}${esc(Q[2])}</p>`;
   $('krDetail').innerHTML=body;$('kdH').textContent=KS.level==='com'?'Commodity group detail':'Supplier evaluation';}
-function drawKraljic(){if(!KR)return;const box=$('krChart'),W=Math.max(320,box.clientWidth||700),H=Math.round(Math.min(520,Math.max(360,W*.62))),L=48,Rm=14,T=14,B=42;
-  const lo=Math.log10(3e3),hi=Math.log10(6e6),x=v=>L+(Math.log10(Math.max(v,3e3))-lo)/(hi-lo)*(W-L-Rm),y=v=>T+(1-v/100)*(H-T-B);
+function drawKraljic(){if(!KR)return;const box=$('krChart'),W=Math.max(320,box.clientWidth||700),H=Math.round(Math.min(540,Math.max(380,W*.64))),L=48,Rm=26,T=14,B=42,PAD=26;
+  const lo=Math.log10(3e3),hi=Math.log10(6e6),x=v=>L+(Math.log10(Math.max(v,3e3))-lo)/(hi-lo)*(W-L-Rm),y=v=>T+PAD+(1-v/100)*(H-T-PAD-B);
   const tot=KR.reduce((a,g)=>a+g.spend,0),xs=x(tot*KS.xs),ys=y(KS.ys),sel=g=>!PUI.coms.size||PUI.coms.has(g.com),maxS=Math.max(...KR.map(g=>g.spend));
   let g='';const quad=(x0,y0,x1,y1,c,label,sub,ax)=>{g+=`<rect x="${x0}" y="${y0}" width="${Math.max(0,x1-x0)}" height="${Math.max(0,y1-y0)}" fill="${c}" opacity=".07"/><text x="${ax==='l'?x0+8:x1-8}" y="${y0+18}" text-anchor="${ax==='l'?'start':'end'}" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--f-display)">${label}</text><text x="${ax==='l'?x0+8:x1-8}" y="${y0+33}" text-anchor="${ax==='l'?'start':'end'}" font-size="10.5" fill="var(--muted)" font-family="var(--f-mono)">${sub}</text>`;};
   const sub=KS.level==='com'?['secure supply','partnership','simplify','use buying power']:['secure','partner','simplify','leverage'];
@@ -1544,10 +1544,11 @@ function drawKraljic(){if(!KR)return;const box=$('krChart'),W=Math.max(320,box.c
   const pts=KR.map(k=>({k,cx:x(k.spend),cy:y(k.r),rad:5+16*Math.sqrt(k.spend/maxS)}));
   pts.forEach(p=>{const col=p.k.q==='str'?'var(--bad)':p.k.q==='lev'?'var(--ok)':p.k.q==='bot'?'var(--warn)':'var(--muted)',on=KS.sel===p.k.id;
     g+=`<g opacity="${sel(p.k)?1:.3}" data-ksel="${esc(p.k.id)}" style="cursor:pointer"><circle cx="${p.cx}" cy="${p.cy}" r="${p.rad+6}" fill="transparent"/><circle cx="${p.cx}" cy="${p.cy}" r="${p.rad}" fill="${col}" fill-opacity="${on?.55:.25}" stroke="${on?'var(--ink)':col}" stroke-width="${on?2.5:1.5}"><title>${esc(p.k.name)} · ${kusd(p.k.spend)} · risk ${p.k.r}</title></circle></g>`;});
-  const placed=[];pts.slice().sort((a,b)=>b.k.spend-a.k.spend).forEach(p=>{const lab=KS.level==='com'?p.k.name.replace(/ \(.*\)/,''):p.k.name.split(' ').slice(0,2).join(' '),w=lab.length*6.1;let lx=p.cx+p.rad+4,ly=p.cy+4,anchor='start';
+  const placed=pts.map(p=>({y:p.cy,h:p.rad+7,x0:p.cx-p.rad,x1:p.cx+p.rad,own:p}));pts.slice().sort((a,b)=>b.k.spend-a.k.spend).forEach(p=>{const lab=KS.level==='com'?p.k.name.replace(/ \(.*\)/,''):p.k.name.split(' ').slice(0,2).join(' '),w=lab.length*6.1;let lx=p.cx+p.rad+4,ly=p.cy+4,anchor='start';
     if(lx+w>W-Rm){lx=p.cx-p.rad-4;anchor='end';}const bx=()=>anchor==='start'?[lx,lx+w]:[lx-w,lx];let tries=0;
-    while(placed.some(q=>Math.abs(q.y-ly)<12&&!(bx()[1]<q.x0||bx()[0]>q.x1))&&tries<8){ly+=(tries%2?-1:1)*12*(Math.floor(tries/2)+1);tries++;}
-    placed.push({y:ly,x0:bx()[0],x1:bx()[1]});g+=`<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="11" fill="var(--ink)" opacity="${sel(p.k)?1:.35}" style="pointer-events:none">${esc(lab)}</text>`;});
+    const hit=()=>placed.some(q=>q.own!==p&&Math.abs(q.y-(ly-4))<(q.h||11)&&!(bx()[1]<q.x0||bx()[0]>q.x1));
+    while(hit()&&tries<10){if(tries===4){anchor=anchor==='start'?'end':'start';lx=anchor==='start'?p.cx+p.rad+4:p.cx-p.rad-4;ly=p.cy+4;}else ly+=((tries%4)%2?-1:1)*12*(Math.floor((tries%4)/2)+1);tries++;}
+    placed.push({y:ly-4,x0:bx()[0],x1:bx()[1]});g+=`<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="11" fill="var(--ink)" opacity="${sel(p.k)?1:.35}" style="pointer-events:none">${esc(lab)}</text>`;});
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kraljic matrix">${g}</svg>`;}
 function kRefresh(){renderStrategy();drawKraljic();}
 $('krLevel').addEventListener('click',e=>{const b=e.target.closest('[data-kl]');if(!b)return;KS.level=b.dataset.kl;KS.sel=null;kRefresh();});
