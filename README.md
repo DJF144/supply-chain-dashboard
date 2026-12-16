@@ -30,4 +30,8 @@ A **My commodities** filter at the top lets a buyer show only their own commodit
 - **Strategy:** Kraljic matrix (profit impact vertical, supply risk horizontal). Start positions are suggested from data; buyers drag each commodity group to where they judge it, as Kraljic (1983) intended. The detail panel lists Kraljic's own factors (volume, share of purchase cost, impact on quality, business growth; availability, number of suppliers, competitive demand, substitution, storage risk). Positions are saved in the browser.
 - **Settings:** targets for on-time delivery and quality (PPM), plus how each number is calculated.
 
+## Data
+
+Both sections read from one Excel workbook (`supply-chain-sample-data.xlsx`). Open the **Data** tab in either section to download the sample file or import your own. The workbook has an Overview sheet, six demand planning sheets (Sales, Inventory, Orders, Plan, Consensus History, Previous Plan) and eight procurement sheets (Suppliers, Parts, BOM, Receipts, Open POs, Agreements, Commodity Inputs, Targets), each formatted as an Excel table and mapped to its real-life SAP source.
+
 Built by David Fulton.
