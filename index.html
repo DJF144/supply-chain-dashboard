@@ -320,6 +320,12 @@ tr.kov td{background:rgba(0,158,224,.07)}
 #krDetail p{font-size:13px;line-height:1.4}
 g.kb{cursor:grab;outline:none}g.kb:active{cursor:grabbing}g.kb:focus-visible .kc{stroke:var(--blue);stroke-width:3}
 .ktbl tbody td.l:first-child{color:var(--muted);width:42%;font-size:12px}
+#pg-agr td{padding:8px 8px}#pg-agr th{white-space:normal;vertical-align:bottom;line-height:1.25}
+#pg-agr table{min-width:0;width:100%}
+#pg-agr td.l{white-space:normal}
+#pg-agr td.l:first-child{min-width:190px;max-width:250px}
+#pg-agr td .mdl{white-space:normal}
+#pg-agr td.num{white-space:nowrap}
 
 </style></head><body>
 <header class="band">
@@ -337,6 +343,7 @@ g.kb{cursor:grab;outline:none}g.kb:active{cursor:grabbing}g.kb:focus-visible .kc
       <button type="button" class="tab" role="tab" id="tab-pur" aria-controls="pg-pur" aria-selected="false" data-mod="pr" hidden>Overview</button>
       <button type="button" class="tab" role="tab" id="tab-mrp" aria-controls="pg-mrp" aria-selected="false" data-mod="pr" hidden>Material Needs</button>
       <button type="button" class="tab" role="tab" id="tab-po" aria-controls="pg-po" aria-selected="false" data-mod="pr" hidden>Open POs</button>
+      <button type="button" class="tab" role="tab" id="tab-agr" aria-controls="pg-agr" aria-selected="false" data-mod="pr" hidden>Agreements</button>
       <button type="button" class="tab" role="tab" id="tab-sup" aria-controls="pg-sup" aria-selected="false" data-mod="pr" hidden>Suppliers</button>
       <button type="button" class="tab" role="tab" id="tab-str" aria-controls="pg-str" aria-selected="false" data-mod="pr" hidden>Strategy</button>
       <button type="button" class="tab" role="tab" id="tab-pset" aria-controls="pg-pset" aria-selected="false" data-mod="pr" hidden>Settings</button>
@@ -440,6 +447,17 @@ g.kb{cursor:grab;outline:none}g.kb:active{cursor:grabbing}g.kb:focus-visible .kc
       <div class="filters" id="poFilter" role="group" aria-label="Filter purchase orders"></div>
       <div class="bar"><span class="lbl">Supplier</span><select class="sel" id="poSup" aria-label="Supplier"></select></div>
       <div class="tbl"><table><thead><tr><th class="l">PO</th><th class="l">Part · supplier</th><th>Order date</th><th>Due date</th><th>Open qty</th><th>Value</th><th>Days late</th><th class="c">Confirmed</th><th>Stock covers (days)</th><th class="c">Status</th><th class="l">Next step</th></tr></thead><tbody id="poBody"></tbody></table></div>
+    </section>
+  </div>
+
+  <!-- P3b Stocking agreements -->
+  <div id="pg-agr" class="page" role="tabpanel" aria-labelledby="tab-agr" hidden>
+    <section class="panel" aria-labelledby="agH">
+      <h2 id="agH">Stocking agreements</h2>
+      <p class="note">Supplier keeps an agreed stock of our parts and ships from it on short notice. Contract, price and consumption come from SAP outline agreements; actual stock comes from the supplier's monthly stock report.</p>
+      <div class="stats" id="agStats"></div>
+      <div class="filters" id="agFilter" role="group" aria-label="Filter agreements"></div>
+      <div class="tbl"><table><thead><tr><th class="l">Part · supplier</th><th>Agreed stock</th><th>Actual at supplier</th><th>Coverage</th><th>Contract ends · price valid</th><th>Liability if phased out</th><th class="c">Status</th><th class="l">Next step</th></tr></thead><tbody id="agBody"></tbody></table></div>
     </section>
   </div>
 
@@ -1452,6 +1470,8 @@ function renderPurch(){
   const acts=[];
   late.filter(p=>p.st==='bad').forEach(p=>acts.push({sev:0,t:`Expedite PO ${p.po} · ${p.desc}`,d:`${p.supName} · ${p.late} days late · stock covers ${p.covDays} days`,v:nf.format(p.openQ),u:'open qty'}));
   now.forEach(m=>acts.push({sev:1,t:`Order ${m.name} (${m.id})`,d:`${m.supName} · lead time ${m.lt} wks · ${m.status==='late'?'needed '+dfmt(m.need)+', ask for a shorter lead time':'order by '+dfmt(m.orderBy)}`,v:nf.format(m.qty),u:'suggested qty'}));
+  agreements().filter(g=>g.st==='bad').forEach(g=>acts.push({sev:1,t:`Stocking agreement: ${g.name} (${g.id})`,d:`${g.sup} · ${g.iss[0][1]}`,v:n0(g.actual),u:`of ${n0(g.agreed)} agreed`}));
+  agreements().filter(g=>g.st==='warn').forEach(g=>acts.push({sev:3,t:`Stocking agreement: ${g.name} (${g.id})`,d:`${g.sup} · ${g.iss[0][1]}`,v:g.ceDays<=90?g.ceDays+' d':n0(g.actual),u:g.ceDays<=90?'contract ends':'actual stock'}));
   late.filter(p=>p.st!=='bad').forEach(p=>acts.push({sev:2,t:`Follow up PO ${p.po} · ${p.desc}`,d:`${p.supName} · ${p.late} days late`,v:nf.format(p.openQ),u:'open qty'}));
   C.pos.filter(p=>!p.conf&&!p.late).forEach(p=>acts.push({sev:3,t:`Get confirmation for PO ${p.po}`,d:`${p.supName} · due ${dfmt(p.due)}`,v:nf.format(p.openQ),u:'open qty'}));
   $('todoH').textContent=`Today's actions (${acts.length})`;$('purActions').innerHTML=acts.map(a=>`<div class="act"><span class="tag" style="background:${a.sev===0?'var(--bad)':a.sev===1?'var(--red)':'var(--warn)'}"></span><div><b>${esc(a.t)}</b><div class="mut">${esc(a.d)}</div></div><div style="text-align:right"><b style="font:500 20px var(--f-display)">${a.v}</b><div class="mut" style="font:500 11px var(--f-mono)">${a.u}</div></div></div>`).join('')||'<p class="empty">Nothing urgent today.</p>';
@@ -1461,8 +1481,30 @@ function renderPurch(){
   $('spendBars').innerHTML=C.coms.map(c=>`<div class="r"><span>${esc(c.com)}</span><span class="t"><i style="width:${(c.spend/mx*100).toFixed(1)}%"></i></span><span class="v">${kusd(c.spend)}<small>${pct(c.spend/C.tot.spend,0)}</small></span></div>`).join('');
   $('ppvBody').innerHTML=C.coms.map(c=>`<tr><td class="l">${esc(c.com)}</td>${td(kusd(c.spend))}${td((c.ppv>0?'+':'')+kusd(c.ppv))}<td class="num">${Math.abs(c.ppvp)>.03?pill(c.ppvp>0?'bad':'ok',spct(c.ppvp)):spct(c.ppvp)}</td><td class="l" style="white-space:normal;color:var(--muted)">${esc(c.note)}</td></tr>`).join('')+
     `<tr class="tot"><td class="l">Total</td>${td(kusd(C.tot.spend))}${td((C.tot.ppv>0?'+':'')+kusd(C.tot.ppv))}${td(spct(C.tot.ppvp))}<td></td></tr>`;
-  renderMrp();renderPo();renderSup();renderStrategy();
+  renderMrp();renderPo();renderAgr();renderSup();renderStrategy();
 }
+// stocking agreements: part, months of usage agreed, actual/agreed factor, ship days, price valid (days from today), contract end (days), stock report age (days), liability months
+const AGDEF=[['P-6001',2,.42,2,197,16,12,3],['P-4002',1.5,1.06,5,106,289,9,2],['P-5001',3,1.15,1,16,16,20,3],['P-1001',2,.98,3,250,380,6,2],
+ ['P-2002',2,.9,4,180,210,47,2],['P-3001',3,1.02,10,75,75,14,3],['P-7001',1.5,.95,3,300,320,8,2],['P-8001',2,1.1,2,140,260,11,1],
+ ['P-9001',1,1.3,2,330,330,5,1],['P-4201',2,.55,5,120,150,10,2],['P-3003',2,.97,7,160,240,15,2]];
+function agreements(){const today=PC.today,keep=id=>!PUI.coms.size||PUI.coms.has(SUPM.get(id).com);
+  return AGDEF.map(([id,mo,f,ship,pv,ce,rep,lm])=>{const p=PD.parts.find(x=>x.id===id);if(!p||!keep(p.sup))return null;const S=SUPM.get(p.sup);
+    const agreed=Math.max(p.moq,Math.round(p.avg*mo/10)*10),actual=Math.round(agreed*f/10)*10,cov=p.avg>0?actual/p.avg:0,liab=Math.min(actual,p.avg*lm)*p.price;
+    const iss=[];let st='ok';
+    if(actual<agreed*.8){iss.push(['bad',`Stock ${pct(actual/agreed,0)} of agreed: ask ${S.name.split(' ')[0]} to rebuild stock and confirm a date`]);}
+    if(ce<=0)iss.push(['bad','Contract expired: renew now']);else if(ce<=60)iss.push(['warn',`Contract ends in ${ce} days: start renewal`]);
+    if(pv<=30)iss.push(['warn',`Price valid only ${pv} more days: renegotiate`]);else if(pv<=60)iss.push(['warn',`Price expires in ${pv} days: prepare negotiation`]);
+    if(rep>35)iss.push(['warn',`Stock report ${rep} days old: request an update`]);
+    if(actual>agreed*1.2)iss.push(['warn','More stock than agreed: check liability exposure']);
+    if(iss.some(i=>i[0]==='bad'))st='bad';else if(iss.length)st='warn';
+    return {id,name:p.name,sup:S.name,com:S.com,agreed,actual,cov,ship,pv:today+pv,ce:today+ce,ceDays:ce,rep,repDate:today-rep,liab,lm,st,iss};}).filter(Boolean)
+    .sort((a,b)=>({bad:0,warn:1,ok:2}[a.st]-{bad:0,warn:1,ok:2}[b.st])||a.ceDays-b.ceDays);}
+function renderAgr(){const A=agreements(),need=A.filter(a=>a.st!=='ok');
+  $('agStats').innerHTML=`<div><b>${A.length}</b><span>Agreements</span></div><div><b${A.filter(a=>a.actual<a.agreed*.8).length?' style="color:var(--bad)"':''}>${A.filter(a=>a.actual<a.agreed*.8).length}</b><span>Stock below agreed</span></div><div><b>${A.filter(a=>a.ceDays<=90).length}</b><span>Contracts ending in 90 days</span></div><div><b>${kusd(A.reduce((s,a)=>s+a.liab,0))}</b><span>Liability if phased out</span></div>`;
+  chips($('agFilter'),['All','Needs action'],PUI.agF||'All','af',v=>v==='All'?`All (${A.length})`:`Needs action (${need.length})`);
+  const rows=(PUI.agF==='Needs action'?need:A),lab={ok:'OK',warn:'Follow up',bad:'Action now'};
+  $('agBody').innerHTML=rows.map(a=>`<tr class="${a.st==='bad'?'hl':''}"><td class="l"><b>${esc(a.id)}</b> ${esc(a.name)}<div class="mdl">${esc(a.sup)} · ships within ${a.ship} day${a.ship>1?'s':''}</div></td>${td(n0(a.agreed))}<td class="num">${a.actual<a.agreed*.8?pill('bad',n0(a.actual)):n0(a.actual)}<div class="mdl">${pct(a.actual/a.agreed,0)} · report ${dfmt(a.repDate)}${a.rep>35?` <span style="color:var(--bad)">(${a.rep} d old)</span>`:''}</div></td>${td(a.cov.toFixed(1)+' mo')}<td class="num">${dfmt(a.ce)}${a.ceDays<=90?` <span class="mdl">(${a.ceDays} d)</span>`:''}<div class="mdl">price to ${dfmt(a.pv)}</div></td><td class="num">${kusd(a.liab)}<div class="mdl">up to ${a.lm} mo usage</div></td><td class="c">${pill(a.st,lab[a.st])}</td><td class="l" style="white-space:normal;min-width:220px">${a.iss.length?a.iss.map(i=>esc(i[1])).join('<br>'):'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty l">No agreements in this view.</td></tr>';
+  return A;}
 const ST={ok:['ok','Covered'],plan:['warn','Plan'],now:['bad','Order now'],late:['bad','Late: expedite']};
 function renderMrp(){const PNAME=new Map(R.series.map(s=>[s.sku,s.product])),C=PC,fl=['All','Order now','Plan','Covered'];
   chips($('mrpFilter'),fl,PUI.mrpF,'mf',v=>v==='All'?'All parts':v+` (${v==='Order now'?C.mrp.filter(m=>m.status==='now'||m.status==='late').length:v==='Plan'?C.mrp.filter(m=>m.status==='plan').length:C.mrp.filter(m=>m.status==='ok').length})`);
@@ -1629,6 +1671,7 @@ function kSet(id,r,i){const g=KR.find(x=>x.id===id);if(!g)return;if(r===g.sg.ris
 $('krResetAll').addEventListener('click',()=>{KS.pos={};kSave();kRefresh();});
 $('krDetail').addEventListener('click',e=>{if(e.target.id!=='kReset1')return;delete KS.pos[KS.sel];kSave();kRefresh();});
 $('krBody').addEventListener('click',e=>{const t=e.target.closest('[data-ksel]');if(!t)return;KS.sel=t.dataset.ksel;kRefresh();});
+$('agFilter').addEventListener('click',e=>{const b=e.target.closest('[data-af]');if(!b)return;PUI.agF=b.dataset.af;renderAgr();});
 $('mrpFilter').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(!b)return;PUI.mrpF=b.dataset.mf;renderMrp();});
 $('poFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;PUI.poF=b.dataset.pf;renderPo();});
 $('poSup').addEventListener('change',e=>{PUI.poSup=e.target.value;renderPo();});
@@ -1648,7 +1691,7 @@ $('supBody').addEventListener('click',e=>{const r=e.target.closest('[data-sup]')
   $('otdT').addEventListener('change',e=>{const v=+e.target.value;if(v>0&&v<=100){PSET.otdT=v/100;renderPurch();draw();}});
   $('ppmT').addEventListener('change',e=>{const v=+e.target.value;if(v>0){PSET.ppmT=v;renderPurch();draw();}});})();
 // two sections: Demand Planning and Procurement
-const PR_PAGES=['pur','mrp','po','sup','str','pset'],LASTP={dp:'dash',pr:'pur'};
+const PR_PAGES=['pur','mrp','po','agr','sup','str','pset'],LASTP={dp:'dash',pr:'pur'};
 function modSync(t){const m=PR_PAGES.includes(t)?'pr':'dp';LASTP[m]=t;
   document.querySelectorAll('nav.tabs .tab').forEach(b=>{b.hidden=(b.dataset.mod||'dp')!==m;});
   document.querySelectorAll('.modsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sw===m));
@@ -1656,7 +1699,7 @@ function modSync(t){const m=PR_PAGES.includes(t)?'pr':'dp';LASTP[m]=t;
 document.querySelectorAll('.modsw button').forEach(b=>b.addEventListener('click',()=>showTab(LASTP[b.dataset.sw])));
 modSync('dash');
 
-const PAGES=['dash','sf','acc','ex','inv','cons','data','set','pur','mrp','po','sup','str','pset'];
+const PAGES=['dash','sf','acc','ex','inv','cons','data','set','pur','mrp','po','agr','sup','str','pset'];
 function showTab(t){PAGE=t;modSync(t);try{history.replaceState(null,'',t==='dash'?location.pathname+location.search:'#'+t);}catch(e){}PAGES.forEach(p=>{$('pg-'+p).hidden=p!==t;$('tab-'+p).setAttribute('aria-selected',p===t);});draw();}
 PAGES.forEach(p=>$('tab-'+p).addEventListener('click',()=>showTab(p)));
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'dash';if(PAGES.includes(h)&&h!==PAGE)showTab(h);});
