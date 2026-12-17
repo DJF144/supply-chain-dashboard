@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supply Chain Workspace · Liquid Analysis</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supply Chain Workspace · North America</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -328,14 +328,12 @@ g.kb{cursor:grab;outline:none}g.kb:active{cursor:grabbing}g.kb:focus-visible .kc
 #pg-agr td.num{white-space:nowrap}
 
 /* ---- section dropdown in the header ---- */
-.hrow{justify-content:flex-start;gap:6px 12px}
-.hrow h1.ctx-title{font-weight:500;font-size:clamp(17px,2.2vw,22px);opacity:.85;margin:0}
+.hrow{justify-content:flex-start;flex-wrap:nowrap;gap:14px}
+.hrow h1.ctx-title{margin:0}
 .secm{position:relative}
-.secbtn{display:inline-flex;align-items:center;gap:8px;font:800 clamp(22px,3.2vw,30px)/1.15 var(--f-display);letter-spacing:-.01em;color:var(--navy-ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:4px 10px 4px 12px;cursor:pointer}
-.secbtn:hover{background:rgba(255,255,255,.16)}
+.secbtn{display:grid;place-items:center;width:44px;height:44px;color:var(--navy-ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:8px;cursor:pointer;padding:0}
+.secbtn:hover,.secbtn[aria-expanded="true"]{background:rgba(255,255,255,.18)}
 .secbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.secbtn svg{transition:transform .15s}
-.secbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .secl{position:absolute;left:0;top:calc(100% + 6px);z-index:50;min-width:290px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,20,40,.22);padding:6px;display:grid;gap:2px}
 .secl[hidden]{display:none}
 .secl button{display:grid;text-align:left;gap:1px;background:transparent;border:0;border-radius:7px;padding:9px 12px;cursor:pointer;color:var(--ink);border-left:3px solid transparent}
@@ -434,7 +432,7 @@ tr.csflash>td,.panel.csflash{animation:csfl 2.6s ease-out}
 </style></head><body>
 <header class="band">
   <div class="wrap" style="padding-block:20px 0;display:block">
-    <div class="hrow"><div class="secm"><button type="button" id="secBtn" class="secbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="secList"><span id="ctxMod">Home</span><svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="secList" class="secl" role="menu" aria-label="Sections" hidden><button type="button" role="menuitem" data-sw="home"><b>Home</b><span>Start page</span></button><button type="button" role="menuitem" data-sw="dp"><b>Demand Planning</b><span>Forecast, accuracy, inventory, demand review</span></button><button type="button" role="menuitem" data-sw="pr"><b>Procurement</b><span>Spend, POs, agreements, suppliers, strategy</span></button><button type="button" role="menuitem" data-sw="cs"><b>Case Study</b><span>Source-to-pay in six phases</span></button></div></div><h1 class="ctx-title"><span class="sep">/</span> Liquid Analysis · North America</h1></div>
+    <div class="hrow"><div class="secm"><button type="button" id="secBtn" class="secbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="secList" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><div id="secList" class="secl" role="menu" aria-label="Sections" hidden><button type="button" role="menuitem" data-sw="home"><b>Home</b><span>Start page</span></button><button type="button" role="menuitem" data-sw="dp"><b>Demand Planning</b><span>Forecast, accuracy, inventory, demand review</span></button><button type="button" role="menuitem" data-sw="pr"><b>Procurement</b><span>Spend, POs, agreements, suppliers, strategy</span></button><button type="button" role="menuitem" data-sw="cs"><b>Case Study</b><span>Source-to-pay in six phases</span></button></div></div><h1 class="ctx-title" id="ctxH"><span id="ctxSec"><span id="ctxMod">Home</span> <span class="sep">/</span> </span>Supply Chain Workspace · North America</h1></div>
     <nav class="tabs" role="tablist" aria-label="Pages">
       <button type="button" class="tab" role="tab" id="tab-dash" aria-controls="pg-dash" aria-selected="true">Overview</button>
       <button type="button" class="tab" role="tab" id="tab-sf" aria-controls="pg-sf" aria-selected="false">Forecast</button>
@@ -636,8 +634,8 @@ tr.csflash>td,.panel.csflash{animation:csfl 2.6s ease-out}
   <!-- Home -->
   <div id="pg-home" class="page" role="tabpanel" aria-labelledby="tab-home" hidden>
     <section class="home-hero">
-      <p class="eyebrow">Supply chain workspace · portfolio demo</p>
-      <h2>Liquid Analysis · North America</h2>
+      <p class="eyebrow">Portfolio demo</p>
+      <h2>Supply Chain Workspace · North America</h2>
       <p class="lead">One workspace for planning demand, buying the parts behind it, and showing how a sourcing project runs from the first need to the paid invoice.</p>
     </section>
     <div class="home-cards">
@@ -1822,7 +1820,7 @@ const modOf=t=>t==='home'?'home':t==='case'?'cs':t==='data'?(CURMOD==='pr'?'pr':
 function modSync(t){const m=modOf(t);CURMOD=m;if(t!=='data'&&(m==='dp'||m==='pr'))LASTP[m]=t;
   const tabsNav=document.querySelector('nav.tabs'),nonav=m==='home'||m==='cs';tabsNav.hidden=nonav;document.querySelector('header.band').classList.toggle('nonav',nonav);
   document.querySelectorAll('nav.tabs .tab').forEach(b=>{const md=b.dataset.mod||'dp';b.hidden=!(md==='both'||md===m);});
-  $('ctxMod').textContent=MODN[m];document.querySelectorAll('#secList [data-sw]').forEach(b=>b.setAttribute('aria-current',b.dataset.sw===m?'true':'false'));
+  $('ctxMod').textContent=MODN[m];$('ctxSec').hidden=m==='home';document.querySelectorAll('#secList [data-sw]').forEach(b=>b.setAttribute('aria-current',b.dataset.sw===m?'true':'false'));
   $('comBar').hidden=m!=='pr'||t==='data';if(m==='cs'||m==='home')CS.from=false;$('csBack').hidden=!CS.from;}
 (()=>{const btn=$('secBtn'),list=$('secList'),items=()=>[...list.querySelectorAll('[role="menuitem"]')];
   const close=(f)=>{list.hidden=true;btn.setAttribute('aria-expanded','false');if(f)btn.focus();};
