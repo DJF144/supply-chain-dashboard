@@ -428,6 +428,14 @@ header.band.nonav .wrap{padding-bottom:18px!important}
 @keyframes csfl{0%,40%{background:color-mix(in srgb,var(--blue) 22%,transparent)}100%{background:transparent}}
 tr.csflash>td,.panel.csflash{animation:csfl 2.6s ease-out}
 
+.csd-step.csd-sum{background:var(--ok-bg);border-color:transparent}
+.csd-step.csd-sum h4 span{background:var(--ok);color:#fff}
+.csd-sum .csd-r{font-weight:600;margin-top:6px}
+.csd-sum .csd-r b{color:var(--ok)}
+.csd-sum .csd-links{margin-top:10px}
+.csd-sum .csd-miss{margin:8px 0 0}
+.csd-head{margin-bottom:16px}
+
 </style></head><body>
 <header class="band">
   <div class="wrap" style="padding-block:20px 0;display:block">
@@ -1902,10 +1910,8 @@ function renderCase(){
   const p=PHASES.find(x=>x.n===CS.open);
   if(p.ov){$('csDetail').innerHTML=`<div class="csd-head"><div><h3>Overview</h3><p class="csd-sub">${p.when} · fictional case, same data as the dashboard</p></div></div>`+csOverview();return;}
   $('csDetail').innerHTML=`<div class="csd-head"><div><h3>${p.n}. ${p.t}</h3><p class="csd-sub">${CSG[p.g]} · ${p.when}</p></div></div>
-   <p class="csd-lead">${p.lead}</p>
-   <div class="csd-res"><div><h4>Result</h4><p>${p.res}</p></div><div class="csd-links">${p.links.map(l=>`<button type="button" class="btn btn-outline csl" data-csgo="${l[1]}">${l[0]} →</button>`).join('')}</div></div>
-   <p class="csd-miss" hidden></p>
-   <div class="csd-steps">${p.steps.map((s,i)=>`<section class="csd-step${s[1].some(x=>x.startsWith('<div'))?' wide':''}"><h4><span>${i+1}</span>${s[0]}</h4>${s[1].map(x=>x.startsWith('<div')?x:`<p>${x}</p>`).join('')}</section>`).join('')}</div>
+   <div class="csd-steps">${p.steps.map((s,i)=>`<section class="csd-step${s[1].some(x=>x.startsWith('<div'))?' wide':''}"><h4><span>${i+1}</span>${s[0]}</h4>${s[1].map(x=>x.startsWith('<div')?x:`<p>${x}</p>`).join('')}</section>`).join('')}
+    <section class="csd-step wide csd-sum"><h4><span>${p.steps.length+1}</span>Summary and result</h4><p>${p.lead}</p><p class="csd-r"><b>Result:</b> ${p.res}</p><div class="csd-links">${p.links.map(l=>`<button type="button" class="btn btn-outline csl" data-csgo="${l[1]}">${l[0]} →</button>`).join('')}</div><p class="csd-miss" hidden></p></section></div>
    <p class="csd-meta"><b>Who:</b> ${p.who.join(', ')} &nbsp;·&nbsp; <b>SAP:</b> <span class="mono">${p.sap.join(', ')}</span></p>
    <div class="csd-nav"><button type="button" class="btn btn-outline" data-ph="${p.n-1}">← ${p.n-1?'Phase '+(p.n-1):'Overview'}</button>${p.n<6?`<button type="button" class="btn btn-primary" data-ph="${p.n+1}">Phase ${p.n+1} →</button>`:''}</div>`;}
 function csGo(page){
