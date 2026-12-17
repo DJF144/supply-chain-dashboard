@@ -436,6 +436,27 @@ tr.csflash>td,.panel.csflash{animation:csfl 2.6s ease-out}
 .csd-sum .csd-miss{margin:8px 0 0}
 .csd-head{margin-bottom:16px}
 
+/* phase colors by process */
+.cssteps{--c:var(--navy)}
+.cssteps li.ov{--c:#7F8C99}
+.cssteps li.g-s2c{--c:#00305A}
+.cssteps li.g-p2p{--c:#009EE0}
+.cssteps li.g-srm{--c:#E87722}
+.cssteps li .csdot{border-color:var(--c);color:var(--c);border-style:solid}
+.cssteps li .csdot[aria-pressed="true"]{background:var(--c);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent)}
+:root[data-theme="dark"] .cssteps li.g-s2c{--c:#5B8DB8}
+:root[data-theme="dark"] .cssteps li .csdot[aria-pressed="true"]{color:#fff}
+.cssteps li b{color:var(--ink)}
+.cslegend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:18px 0 0;font-size:12.5px;color:var(--muted)}
+.cslegend span{display:inline-flex;align-items:center;gap:7px}
+.cslegend i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.cslegend .g-s2c{--c:#00305A}.cslegend .g-p2p{--c:#009EE0}.cslegend .g-srm{--c:#E87722}
+:root[data-theme="dark"] .cslegend .g-s2c{--c:#5B8DB8}
+.csgroups{display:none}
+.cs-panel>h2{margin-bottom:22px}
+
+@media (max-width:700px){.cslegend{justify-content:flex-start;flex-direction:column;gap:6px;margin-top:14px}}
+
 </style></head><body>
 <header class="band">
   <div class="wrap" style="padding-block:20px 0;display:block">
@@ -1894,7 +1915,7 @@ const PHASES=[
   sap:['ME61','ME2M','ME12'],who:['Buyer','Supplier Quality Engineer','Purchasing manager','Finance'],
   res:'OTD 95%, about 310 PPM, price 12% below standard, supplier rated A.',
   links:[['Suppliers: Lone Star scorecard','sup'],['Strategy: Kraljic','str']]}];
-const CSG={s2c:'Source-to-contract · strategic',p2p:'Procure-to-pay · operational',srm:'Supplier management'};
+const CSG={s2c:'Source-to-contract (strategic)',p2p:'Procure-to-pay (operational)',srm:'Supplier management'};
 const csOverview=()=>`<p class="csd-lead">A machined stainless steel sensor body for three sensors (DO-300, TU-400, CL-500) came only from Germany. Lone Star Precision Machining in Texas now supplies 70%; the German supplier stays as second source for 30%.</p>
   <div class="cs-sgr">
    <div><h4>Situation</h4><ul><li>Single source in Germany</li><li>Lead time 14 weeks</li><li>On-time delivery 83%</li><li>Total cost $51.40 vs. price $46.00</li></ul></div>
@@ -1905,11 +1926,11 @@ const csOverview=()=>`<p class="csd-lead">A machined stainless steel sensor body
 function renderCase(){
   const st=$('csStepper');if(!st)return;
   const span=g=>{const ps=PHASES.filter(p=>p.g===g);return `grid-column:${ps[0].n+1} / span ${ps.length}`;};
-  st.innerHTML=`<div class="csgroups" aria-hidden="true">${['s2c','p2p','srm'].map(g=>`<div class="csg csg-${g}" style="${span(g)}"><span>${CSG[g]}</span></div>`).join('')}</div>
-   <ol class="cssteps">${PHASES.map(p=>`<li class="${p.ov?'ov':''}"><button type="button" class="csdot" data-ph="${p.n}" aria-pressed="${CS.open===p.n}" aria-controls="csDetail"><span class="num">${p.n}</span></button><b>${p.t}</b></li>`).join('')}</ol>`;
+  st.innerHTML=`<ol class="cssteps">${PHASES.map(p=>`<li class="${p.ov?'ov':'g-'+p.g}"><button type="button" class="csdot" data-ph="${p.n}" aria-pressed="${CS.open===p.n}" aria-controls="csDetail"><span class="num">${p.n}</span></button><b>${p.t}</b></li>`).join('')}</ol>
+   <p class="cslegend">${['s2c','p2p','srm'].map(g=>`<span class="g-${g}"><i></i>${CSG[g]}</span>`).join('')}</p>`;
   const p=PHASES.find(x=>x.n===CS.open);
-  if(p.ov){$('csDetail').innerHTML=`<div class="csd-head"><div><h3>Overview</h3><p class="csd-sub">${p.when} · fictional case, same data as the dashboard</p></div></div>`+csOverview();return;}
-  $('csDetail').innerHTML=`<div class="csd-head"><div><h3>${p.n}. ${p.t}</h3><p class="csd-sub">${CSG[p.g]} · ${p.when}</p></div></div>
+  if(p.ov){$('csDetail').innerHTML=`<div class="csd-head"><div><h3>Overview</h3></div></div>`+csOverview();return;}
+  $('csDetail').innerHTML=`<div class="csd-head"><div><h3>${p.n}. ${p.t}</h3></div></div>
    <div class="csd-steps">${p.steps.map((s,i)=>`<section class="csd-step${s[1].some(x=>x.startsWith('<div'))?' wide':''}"><h4><span>${i+1}</span>${s[0]}</h4>${s[1].map(x=>x.startsWith('<div')?x:`<p>${x}</p>`).join('')}</section>`).join('')}
     <section class="csd-step wide csd-sum"><h4><span>${p.steps.length+1}</span>Summary and result</h4><p>${p.lead}</p><p class="csd-r"><b>Result:</b> ${p.res}</p><div class="csd-links">${p.links.map(l=>`<button type="button" class="btn btn-outline csl" data-csgo="${l[1]}">${l[0]} →</button>`).join('')}</div><p class="csd-miss" hidden></p></section></div>
    <p class="csd-meta"><b>Who:</b> ${p.who.join(', ')} &nbsp;·&nbsp; <b>SAP:</b> <span class="mono">${p.sap.join(', ')}</span></p>
