@@ -1807,7 +1807,7 @@ const modOf=t=>t==='home'?'home':t==='case'?'cs':t==='data'?(CURMOD==='pr'?'pr':
 function modSync(t){const m=modOf(t);CURMOD=m;if(t!=='data'&&(m==='dp'||m==='pr'))LASTP[m]=t;
   const tabsNav=document.querySelector('nav.tabs'),nonav=m==='home'||m==='cs';tabsNav.hidden=nonav;document.querySelector('header.band').classList.toggle('nonav',nonav);
   document.querySelectorAll('nav.tabs .tab').forEach(b=>{const md=b.dataset.mod||'dp';b.hidden=!(md==='both'||md===m);});
-  $('ctxMod').textContent=MODN[m];$('ctxMod').hidden=m==='home';$('ctxWs').hidden=m!=='home';document.querySelectorAll('#secList [data-sw]').forEach(b=>b.setAttribute('aria-current',b.dataset.sw===m?'true':'false'));
+  $('ctxMod').textContent=MODN[m];$('ctxMod').hidden=false;$('ctxWs').hidden=true;document.querySelectorAll('#secList [data-sw]').forEach(b=>b.setAttribute('aria-current',b.dataset.sw===m?'true':'false'));
   $('comBar').hidden=m!=='pr'||t==='data';if(m==='cs'||m==='home')CS.from=false;$('csBack').hidden=!CS.from;}
 (()=>{const btn=$('secBtn'),list=$('secList'),items=()=>[...list.querySelectorAll('[role="menuitem"]')];
   const close=(f)=>{list.hidden=true;btn.setAttribute('aria-expanded','false');if(f)btn.focus();};
