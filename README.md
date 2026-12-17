@@ -4,7 +4,7 @@ Live: https://djf144.github.io/supply-chain-dashboard/
 
 A portfolio demo that connects demand planning and purchasing for a maker of liquid analysis instruments (pH, conductivity, oxygen, turbidity and chlorine sensors, transmitters, analyzers and consumables). All products, suppliers and figures are fictional. It is not affiliated with any manufacturer.
 
-The app has two sections. Switch between them with the buttons at the top right.
+The app opens on a home page. Use the section menu in the top-left corner to switch between Home, Demand Planning, Procurement and the Case Study.
 
 ## Demand planning
 
@@ -29,6 +29,10 @@ A **My commodities** filter at the top lets a buyer show only their own commodit
 
 - **Strategy:** Kraljic matrix (profit impact vertical, supply risk horizontal). Start positions are suggested from data; buyers drag each commodity group to where they judge it, as Kraljic (1983) intended. The detail panel lists Kraljic's own factors (volume, share of purchase cost, impact on quality, business growth; availability, number of suppliers, competitive demand, substitution, storage risk). Positions are saved in the browser.
 - **Settings:** targets for on-time delivery and quality (PPM), plus how each number is calculated.
+
+## Case study: source-to-pay
+
+A fictional end-to-end case: the 316L sensor body P-2107 moves from a single source in Germany to Lone Star Precision Machining (Texas, 70%), with the German supplier kept as second source (30%). Six phases (source-to-contract, procure-to-pay, supplier management) open into steps, SAP transactions and people involved, and each phase links to the dashboard page that shows the result. The part, both suppliers, their receipts, open POs and the stocking agreement are in the sample data.
 
 ## Data
 
