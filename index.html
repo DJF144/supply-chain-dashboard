@@ -363,63 +363,62 @@ header.band.nonav .wrap{padding-bottom:18px!important}
 @media (max-width:820px){.home-cards{grid-template-columns:1fr}}
 
 /* ---- case study ---- */
-#pg-case>.panel{margin-bottom:16px}
-.cs-intro h2{font:800 clamp(19px,2.4vw,24px)/1.25 var(--f-display);margin:0 0 8px}
-.cs-sgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
-.cs-sgr>div{background:var(--soft);border-radius:8px;padding:12px 14px}
-.cs-sgr>div:last-child{background:var(--ok-bg)}
-.cs-sgr h3{font:700 13px var(--f-body);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.cs-sgr>div:last-child h3{color:var(--ok)}
-.cs-sgr ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13.5px}
+.cs-panel{padding:22px 24px}
+.cs-panel>h2{font:800 clamp(18px,2.2vw,22px)/1.25 var(--f-display);margin:0 0 18px}
+.cs-sgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+.cs-sgr>div{background:var(--soft);border-radius:10px;padding:14px 16px}
+.cs-sgr>div.ok{background:var(--ok-bg)}
+.cs-sgr h4{font:600 11.5px var(--f-mono);margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.cs-sgr>div.ok h4{color:var(--ok)}
+.cs-sgr ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
 @media (max-width:820px){.cs-sgr{grid-template-columns:1fr}}
 
-.stepper{margin:8px 0 4px}
-.csgroups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 10px;margin-bottom:10px}
-.csg{border-top:3px solid var(--navy);padding-top:5px;text-align:center;font:600 11.5px var(--f-mono);letter-spacing:.03em;color:var(--muted);text-transform:uppercase}
+.stepper{margin:4px 0 0}
+.csgroups,.cssteps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 8px}
+.csgroups{margin-bottom:12px}
+.csg{border-top:3px solid var(--navy);padding-top:5px;text-align:center;font:600 11px var(--f-mono);letter-spacing:.03em;color:var(--muted);text-transform:uppercase}
 .csg-p2p{border-top-color:var(--blue)}
 .csg-srm{border-top-color:#E87722}
-.cssteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 10px;position:relative}
-.cssteps::before{content:'';position:absolute;top:26px;left:calc(100% / 12);right:calc(100% / 12);height:3px;background:var(--line);z-index:0}
-.cssteps li{display:grid;justify-items:center;text-align:center;gap:4px;position:relative;z-index:1}
-.cssteps li b{font:700 13.5px var(--f-body);margin-top:4px}
-.cssteps li>span{font-size:12px;color:var(--muted);line-height:1.35;max-width:22ch}
-.csdot{width:54px;height:54px;border-radius:50%;border:3px solid var(--navy);background:var(--panel);color:var(--navy);font:800 20px var(--f-display);cursor:pointer;display:grid;place-items:center;transition:transform .15s,background .15s}
+.cssteps{list-style:none;margin:0;padding:0;position:relative}
+.cssteps::before{content:'';position:absolute;top:24px;left:calc(100% / 14);right:calc(100% / 14);height:3px;background:var(--line);z-index:0}
+.cssteps li{display:grid;justify-items:center;text-align:center;gap:8px;position:relative;z-index:1}
+.cssteps li b{font:600 13px/1.3 var(--f-body)}
+.csdot{width:50px;height:50px;border-radius:50%;border:3px solid var(--navy);background:var(--panel);color:var(--navy);font:800 19px var(--f-display);cursor:pointer;display:grid;place-items:center;transition:transform .15s,background .15s}
+.cssteps li.ov .csdot{border-style:dashed}
 :root[data-theme="dark"] .csdot{color:var(--ink);border-color:var(--blue)}
 .csdot:hover{transform:scale(1.06)}
 .csdot:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.csdot[aria-pressed="true"]{background:var(--navy);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 30%,transparent)}
+.csdot[aria-pressed="true"]{background:var(--navy);color:#fff;border-style:solid;box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 30%,transparent)}
 :root[data-theme="dark"] .csdot[aria-pressed="true"]{background:var(--blue);color:#06263F}
-.cs-detail{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
-.csd-head{display:flex;align-items:center;gap:14px}
-.csd-n{width:40px;height:40px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 17px var(--f-display)}
-.csd-head h3{font:800 20px var(--f-display);margin:0}
-.csd-head .eyebrow{margin:0 0 2px}
-.csd-lead{font-size:15px;margin:12px 0 16px;max-width:85ch}
-.csd-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:20px;align-items:start}
-.csd-steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:14px}
-.csd-steps>li{position:relative;padding-left:34px}
-.csd-steps>li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--navy);font:700 12.5px var(--f-mono);display:grid;place-items:center}
-:root[data-theme="dark"] .csd-steps>li::before{color:var(--ink)}
-.csd-steps h4{font:700 14px var(--f-body);margin:2px 0 4px}
-.csd-steps p{margin:0 0 4px;font-size:13.5px}
-.csd-steps .tbl{margin:6px 0 8px}
-.csd-side{display:grid;gap:14px;background:var(--soft);border-radius:10px;padding:14px}
-.csd-side h4{font:600 11.5px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 6px}
-.csd-res{margin:0;font-weight:600;font-size:14px;color:var(--ok)}
-.csd-side .csl{display:block;width:100%;text-align:left;margin-bottom:6px;white-space:normal}
-.csd-miss{color:var(--bad);font-size:12.5px;margin:4px 0 0}
-.csd-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0}
-.csd-chips span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12.5px}
-.csd-chips.mono span{font:500 12px var(--f-mono)}
+.cs-detail{margin-top:26px;border-top:1px solid var(--line);padding-top:22px}
+.csd-head h3{font:800 21px var(--f-display);margin:0}
+.csd-sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.csd-lead{font-size:15px;line-height:1.55;margin:12px 0 16px;max-width:80ch}
+.csd-res{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;background:var(--ok-bg);border-radius:10px;padding:12px 16px;margin-bottom:18px}
+.csd-res h4{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ok);margin:0 0 2px}
+.csd-res p{margin:0;font-weight:600;color:var(--ink);max-width:60ch}
+.csd-links{display:flex;flex-wrap:wrap;gap:8px}
+.csd-links .csl{background:var(--panel)}
+.csd-miss{color:var(--bad);font-size:12.5px;margin:-8px 0 14px}
+.csd-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.csd-step{border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.csd-step .tbl{overflow-x:auto}
+.csd-step.wide{grid-column:1/-1}
+.csd-step h4{display:flex;align-items:center;gap:8px;font:700 14px var(--f-body);margin:0 0 8px}
+.csd-step h4 span{width:22px;height:22px;flex:none;border-radius:50%;background:var(--soft);color:var(--navy);font:700 12px var(--f-mono);display:grid;place-items:center}
+:root[data-theme="dark"] .csd-step h4 span{color:var(--ink)}
+.csd-step p{margin:0 0 5px;font-size:13.5px;color:var(--ink)}
+.csd-step p:last-child{margin-bottom:0}
+.csd-step .tbl{margin:6px 0 8px;max-width:720px}
+.csd-meta{margin:16px 0 0;font-size:12.5px;color:var(--muted)}
+.csd-meta .mono{font-family:var(--f-mono)}
 .csd-nav{display:flex;justify-content:space-between;margin-top:18px}
-@media (max-width:900px){.csd-grid{grid-template-columns:1fr}}
+@media (max-width:800px){.csd-steps{grid-template-columns:1fr}}
 @media (max-width:700px){
   .csgroups{display:none}
   .cssteps{grid-template-columns:1fr;gap:10px}
-  .cssteps::before{top:27px;bottom:27px;left:26px;right:auto;width:3px;height:auto}
-  .cssteps li{grid-template-columns:54px 1fr;justify-items:start;text-align:left;column-gap:12px}
-  .cssteps li .csdot{grid-row:span 2}
-  .cssteps li b{margin-top:8px}
+  .cssteps::before{top:25px;bottom:25px;left:24px;right:auto;width:3px;height:auto}
+  .cssteps li{grid-template-columns:50px 1fr;justify-items:start;align-items:center;text-align:left;column-gap:12px}
 }
 
 /* back button and highlight after a link from the case study */
@@ -432,7 +431,7 @@ tr.csflash>td,.panel.csflash{animation:csfl 2.6s ease-out}
 </style></head><body>
 <header class="band">
   <div class="wrap" style="padding-block:20px 0;display:block">
-    <div class="hrow"><div class="secm"><button type="button" id="secBtn" class="secbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="secList" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><div id="secList" class="secl" role="menu" aria-label="Sections" hidden><button type="button" role="menuitem" data-sw="home"><b>Home</b><span>Start page</span></button><button type="button" role="menuitem" data-sw="dp"><b>Demand Planning</b><span>Forecast, accuracy, inventory, demand review</span></button><button type="button" role="menuitem" data-sw="pr"><b>Procurement</b><span>Spend, POs, agreements, suppliers, strategy</span></button><button type="button" role="menuitem" data-sw="cs"><b>Case Study</b><span>Source-to-pay in six phases</span></button></div></div><h1 class="ctx-title" id="ctxH"><span id="ctxSec"><span id="ctxMod">Home</span> <span class="sep">/</span> </span>Supply Chain Workspace · North America</h1></div>
+    <div class="hrow"><div class="secm"><button type="button" id="secBtn" class="secbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="secList" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><div id="secList" class="secl" role="menu" aria-label="Sections" hidden><button type="button" role="menuitem" data-sw="home"><b>Home</b><span>Start page</span></button><button type="button" role="menuitem" data-sw="dp"><b>Demand Planning</b><span>Forecast, accuracy, inventory, demand review</span></button><button type="button" role="menuitem" data-sw="pr"><b>Procurement</b><span>Spend, POs, agreements, suppliers, strategy</span></button><button type="button" role="menuitem" data-sw="cs"><b>Case Study</b><span>Source-to-pay in six phases</span></button></div></div><h1 class="ctx-title" id="ctxH"><span id="ctxMod" hidden>Home</span><span id="ctxWs">Supply Chain Workspace · North America</span></h1></div>
     <nav class="tabs" role="tablist" aria-label="Pages">
       <button type="button" class="tab" role="tab" id="tab-dash" aria-controls="pg-dash" aria-selected="true">Overview</button>
       <button type="button" class="tab" role="tab" id="tab-sf" aria-controls="pg-sf" aria-selected="false">Forecast</button>
@@ -663,24 +662,12 @@ tr.csflash>td,.panel.csflash{animation:csfl 2.6s ease-out}
 
   <!-- Case study -->
   <div id="pg-case" class="page" role="tabpanel" aria-labelledby="tab-case" hidden>
-    <section class="panel cs-intro" aria-labelledby="csH">
+    <section class="panel cs-panel" aria-labelledby="csH">
       <p class="eyebrow">Case study · source-to-pay</p>
-      <h2 id="csH">P-2107 sensor body, 316L: from a single European source to a North American supplier</h2>
-      <p class="lead">A machined stainless steel sensor body for three sensors (DO-300, TU-400, CL-500) came only from Germany, with 14-week lead times and late shipments. Lone Star Precision Machining in Texas now supplies 70%, the German supplier stays as second source for 30%.</p>
-      <div class="cs-sgr">
-        <div><h3>Situation</h3><ul><li>Single source in Germany, ocean freight, tariffs</li><li>Lead time 14 weeks, OTD 83%</li><li>TCO $51.40 per piece vs. price $46.00</li><li>About 10,500 pieces, $483K a year</li></ul></div>
-        <div><h3>Goal</h3><ul><li>No line-downs, second source qualified</li><li>Lead time under 6 weeks</li><li>OTD at least 95%, PPM 500 or better</li><li>TCO at least 8% lower</li></ul></div>
-        <div><h3>Result · Dec 2026</h3><ul><li>OTD 95% (21 of 22 deliveries)</li><li>Lead time 5 weeks, 5 days from supplier stock</li><li>Price $40.50, 12% below standard</li><li>About 310 PPM, no line-downs</li></ul></div>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="csPh">
-      <h2 id="csPh">Six phases</h2>
-      <p class="note">Select a phase to see every step, the SAP transactions, who is involved and where to see it in the dashboard.</p>
+      <h2 id="csH">P-2107 sensor body: single source in Germany → North American supplier</h2>
       <div class="stepper" id="csStepper"></div>
       <div id="csDetail" class="cs-detail" aria-live="polite"></div>
     </section>
-    <p class="home-note">Fictional case. The part, suppliers and numbers are in the sample data, so the dashboard links show the same story.</p>
   </div>
 
   <button type="button" id="csBack" class="csback" hidden>← Back to case study</button>
@@ -1820,7 +1807,7 @@ const modOf=t=>t==='home'?'home':t==='case'?'cs':t==='data'?(CURMOD==='pr'?'pr':
 function modSync(t){const m=modOf(t);CURMOD=m;if(t!=='data'&&(m==='dp'||m==='pr'))LASTP[m]=t;
   const tabsNav=document.querySelector('nav.tabs'),nonav=m==='home'||m==='cs';tabsNav.hidden=nonav;document.querySelector('header.band').classList.toggle('nonav',nonav);
   document.querySelectorAll('nav.tabs .tab').forEach(b=>{const md=b.dataset.mod||'dp';b.hidden=!(md==='both'||md===m);});
-  $('ctxMod').textContent=MODN[m];$('ctxSec').hidden=m==='home';document.querySelectorAll('#secList [data-sw]').forEach(b=>b.setAttribute('aria-current',b.dataset.sw===m?'true':'false'));
+  $('ctxMod').textContent=MODN[m];$('ctxMod').hidden=m==='home';$('ctxWs').hidden=m!=='home';document.querySelectorAll('#secList [data-sw]').forEach(b=>b.setAttribute('aria-current',b.dataset.sw===m?'true':'false'));
   $('comBar').hidden=m!=='pr'||t==='data';if(m==='cs'||m==='home')CS.from=false;$('csBack').hidden=!CS.from;}
 (()=>{const btn=$('secBtn'),list=$('secList'),items=()=>[...list.querySelectorAll('[role="menuitem"]')];
   const close=(f)=>{list.hidden=true;btn.setAttribute('aria-expanded','false');if(f)btn.focus();};
@@ -1835,9 +1822,10 @@ function modSync(t){const m=modOf(t);CURMOD=m;if(t!=='data'&&(m==='dp'||m==='pr'
 
 // ---------- Case study: source-to-pay for P-2107 ----------
 const CS_PART='P-2107',CS_SUP='S21',CS_SUPN='Lone Star Precision Machining',CS_COM='Machined metal parts';
-const CS={open:1,from:false};
+const CS={open:0,from:false};
 const tbl=(h,rows)=>`<div class="tbl compact"><table><thead><tr>${h.map((x,i)=>`<th class="${i?'':'l'}">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${i?'num':'l'}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const PHASES=[
+ {n:0,t:'Overview',g:null,when:'Mar–Dec 2026',ov:true},
  {n:1,t:'Need and planning',g:'s2c',when:'Mar 2026',s:'MRP flags a single-source risk',
   lead:'MRP shows P-2107 at risk: stock covers 3 weeks, but the German supplier needs 14. A short-term expedite prevents a line-down, and a total-cost view shows the real cost is $51.40 per piece, not $46.00.',
   steps:[
@@ -1899,16 +1887,27 @@ const PHASES=[
   res:'OTD 95%, about 310 PPM, price 12% below standard, supplier rated A.',
   links:[['Suppliers: Lone Star scorecard','sup'],['Strategy: Kraljic','str']]}];
 const CSG={s2c:'Source-to-contract · strategic',p2p:'Procure-to-pay · operational',srm:'Supplier management'};
+const csOverview=()=>`<p class="csd-lead">A machined stainless steel sensor body for three sensors (DO-300, TU-400, CL-500) came only from Germany. Lone Star Precision Machining in Texas now supplies 70%; the German supplier stays as second source for 30%.</p>
+  <div class="cs-sgr">
+   <div><h4>Situation</h4><ul><li>Single source in Germany</li><li>Lead time 14 weeks</li><li>On-time delivery 83%</li><li>Total cost $51.40 vs. price $46.00</li></ul></div>
+   <div><h4>Goal</h4><ul><li>Second source, no line-downs</li><li>Lead time under 6 weeks</li><li>On-time delivery 95% or better</li><li>Total cost 8% lower</li></ul></div>
+   <div class="ok"><h4>Result · Dec 2026</h4><ul><li>Lone Star 70%, Germany 30%</li><li>Lead time 5 weeks</li><li>On-time delivery 95%</li><li>Price 12% lower ($40.50)</li></ul></div>
+  </div>
+  <div class="csd-nav"><span></span><button type="button" class="btn btn-primary" data-ph="1">Start with phase 1 →</button></div>`;
 function renderCase(){
   const st=$('csStepper');if(!st)return;
-  const grp=['s2c','p2p','srm'].map(g=>{const ps=PHASES.filter(p=>p.g===g);return `<div class="csg csg-${g}" style="grid-column:${ps[0].n} / span ${ps.length}"><span>${CSG[g]}</span></div>`;}).join('');
-  st.innerHTML=`<div class="csgroups" aria-hidden="true">${grp}</div><ol class="cssteps">${PHASES.map(p=>`<li><button type="button" class="csdot" data-ph="${p.n}" aria-pressed="${CS.open===p.n}" aria-controls="csDetail"><span class="num">${p.n}</span></button><b>${p.t}</b><span>${p.s}</span></li>`).join('')}</ol>`;
+  const span=g=>{const ps=PHASES.filter(p=>p.g===g);return `grid-column:${ps[0].n+1} / span ${ps.length}`;};
+  st.innerHTML=`<div class="csgroups" aria-hidden="true">${['s2c','p2p','srm'].map(g=>`<div class="csg csg-${g}" style="${span(g)}"><span>${CSG[g]}</span></div>`).join('')}</div>
+   <ol class="cssteps">${PHASES.map(p=>`<li class="${p.ov?'ov':''}"><button type="button" class="csdot" data-ph="${p.n}" aria-pressed="${CS.open===p.n}" aria-controls="csDetail"><span class="num">${p.n}</span></button><b>${p.t}</b></li>`).join('')}</ol>`;
   const p=PHASES.find(x=>x.n===CS.open);
-  $('csDetail').innerHTML=`<div class="csd-head"><span class="csd-n">${p.n}</span><div><p class="eyebrow">${CSG[p.g]} · ${p.when}</p><h3>${p.t}</h3></div></div><p class="csd-lead">${p.lead}</p>
-   <div class="csd-grid"><ol class="csd-steps">${p.steps.map(s=>`<li><h4>${s[0]}</h4>${s[1].map(x=>x.startsWith('<div')?x:`<p>${x}</p>`).join('')}</li>`).join('')}</ol>
-   <aside class="csd-side"><div><h4>Result</h4><p class="csd-res">${p.res}</p></div><div><h4>See it in the dashboard</h4>${p.links.map(l=>`<button type="button" class="btn btn-outline csl" data-csgo="${l[1]}">${l[0]} →</button>`).join('')}<p class="csd-miss" hidden></p></div>
-   <div><h4>Who is involved</h4><p class="csd-chips">${p.who.map(w=>`<span>${w}</span>`).join('')}</p></div><div><h4>SAP transactions</h4><p class="csd-chips mono">${p.sap.map(w=>`<span>${w}</span>`).join('')}</p></div></aside></div>
-   <div class="csd-nav">${p.n>1?`<button type="button" class="btn btn-outline" data-ph="${p.n-1}">← Phase ${p.n-1}</button>`:'<span></span>'}${p.n<6?`<button type="button" class="btn btn-primary" data-ph="${p.n+1}">Phase ${p.n+1} →</button>`:''}</div>`;}
+  if(p.ov){$('csDetail').innerHTML=`<div class="csd-head"><div><h3>Overview</h3><p class="csd-sub">${p.when} · fictional case, same data as the dashboard</p></div></div>`+csOverview();return;}
+  $('csDetail').innerHTML=`<div class="csd-head"><div><h3>${p.n}. ${p.t}</h3><p class="csd-sub">${CSG[p.g]} · ${p.when}</p></div></div>
+   <p class="csd-lead">${p.lead}</p>
+   <div class="csd-res"><div><h4>Result</h4><p>${p.res}</p></div><div class="csd-links">${p.links.map(l=>`<button type="button" class="btn btn-outline csl" data-csgo="${l[1]}">${l[0]} →</button>`).join('')}</div></div>
+   <p class="csd-miss" hidden></p>
+   <div class="csd-steps">${p.steps.map((s,i)=>`<section class="csd-step${s[1].some(x=>x.startsWith('<div'))?' wide':''}"><h4><span>${i+1}</span>${s[0]}</h4>${s[1].map(x=>x.startsWith('<div')?x:`<p>${x}</p>`).join('')}</section>`).join('')}</div>
+   <p class="csd-meta"><b>Who:</b> ${p.who.join(', ')} &nbsp;·&nbsp; <b>SAP:</b> <span class="mono">${p.sap.join(', ')}</span></p>
+   <div class="csd-nav"><button type="button" class="btn btn-outline" data-ph="${p.n-1}">← ${p.n-1?'Phase '+(p.n-1):'Overview'}</button>${p.n<6?`<button type="button" class="btn btn-primary" data-ph="${p.n+1}">Phase ${p.n+1} →</button>`:''}</div>`;}
 function csGo(page){
   if(!PD||!PD.parts.some(p=>p.id===CS_PART)){const m=document.querySelector('.csd-miss');if(m){m.hidden=false;m.textContent='P-2107 is not in the loaded data. Load the sample data on the Data page to follow the case.';}return;}
   if(PUI.coms.size&&!PUI.coms.has(CS_COM)){PUI.coms.add(CS_COM);try{localStorage.setItem('scd-coms',JSON.stringify([...PUI.coms]));}catch(e){}}
